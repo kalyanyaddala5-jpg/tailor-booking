@@ -1,0 +1,622 @@
+{
+  "users": [
+    {
+      "user_id": "USR-ADMIN-01",
+      "email": "admin@tailorbooking.local",
+      "password_hash": "scrypt:32768:8:1$xAJNpoqYg14lvX44$b1c692429fb515e6e25bf796bb80c1f726eac4f99e64a5eea2e74957e675301c82cedfc1ed9ef6f8cf23019ae048dbfb2bfc892e77c91b217e92e65667b46f23",
+      "full_name": "Kavita Nair",
+      "phone": "+91 98201 10001",
+      "role": "admin",
+      "address": "Atelier House, MG Road, Bengaluru",
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "user_id": "USR-TLR-01",
+      "email": "aarav@tailorbooking.local",
+      "password_hash": "scrypt:32768:8:1$J6Me2RG2PnW0qef8$6722fe606fcdea93107948d1e8c0e6aa727e9f70fc3303d18bc1312a473112a6de130c5efe3032b6e8f36724c8589fa9cecd6a11a96e483bb92027c99448255d",
+      "full_name": "Aarav Kulkarni",
+      "phone": "+91 98201 20001",
+      "role": "tailor",
+      "specialty": "Bespoke Suits & Formalwear",
+      "experience_years": 14,
+      "bio": "Savile-trained master cutter specializing in full-canvas three-piece suits, tuxedos, and structured blazers.",
+      "availability_status": "Available",
+      "rating": 4.9,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "user_id": "USR-TLR-02",
+      "email": "meera@tailorbooking.local",
+      "password_hash": "scrypt:32768:8:1$E7prSNHANpN4QBuo$246890af86095d1ea6e204ac4762d24770960d3ac50b7308c8ca10d1b527f4f13b3267041d491e4123c0e8e3d0278496a151a93917df0a9a35b67c28f5e9e452",
+      "full_name": "Meera Deshmukh",
+      "phone": "+91 98201 20002",
+      "role": "tailor",
+      "specialty": "Bridal & Ethnic Couture",
+      "experience_years": 11,
+      "bio": "Specialist in hand-finished bridal lehengas, zardozi blouses, silk sarees, and celebratory sherwanis.",
+      "availability_status": "Available",
+      "rating": 4.9,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "user_id": "USR-TLR-03",
+      "email": "rohan@tailorbooking.local",
+      "password_hash": "scrypt:32768:8:1$502eXNPECFw9QBYq$ac298aeb45c7f3f8f6385be5cabf8c824b02f7a67ad26c3f6f2939c2acedb05cbe737abcf804defc5ae9573fbfabc5f914f40f404ba50ca9a8e65a0c36394464",
+      "full_name": "Rohan Verma",
+      "phone": "+91 98201 20003",
+      "role": "tailor",
+      "specialty": "Alterations & Express Tailoring",
+      "experience_years": 8,
+      "bio": "Precision alteration specialist handling dress reshaping, denim hemming, sleeve tapering, and 48-hour shirt tailoring.",
+      "availability_status": "Available",
+      "rating": 4.7,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "user_id": "USR-CST-01",
+      "email": "ananya@tailorbooking.local",
+      "password_hash": "scrypt:32768:8:1$8LiJLIVZNrpegkQL$e7ebecdc0620c9e47c2a5bae5b6ef93c4eba7744ff17f0b8ca8bf678300aa21241d2b43289b151a611e90ce4459443321366368764e4db29d85ee3bda2acbcec",
+      "full_name": "Ananya Sharma",
+      "phone": "+91 98450 31001",
+      "role": "customer",
+      "address": "42 Indiranagar 12th Main, Bengaluru",
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "user_id": "USR-CST-02",
+      "email": "vikram@tailorbooking.local",
+      "password_hash": "scrypt:32768:8:1$fgENG9G0hXPAOZmv$b3b8882d14a89b22337ee6884f011d5c39b933a73a8b891b29e0ccc46d2d16f9d6d2495fdf19f91cfb34c4cb18c3541c96a8da183903b3f040a2afcf52900907",
+      "full_name": "Vikram Mehta",
+      "phone": "+91 98450 31002",
+      "role": "customer",
+      "address": "18 Koramangala 4th Block, Bengaluru",
+      "created_at": "2026-12-22T09:18:41Z"
+    }
+  ],
+  "services": [
+    {
+      "service_id": "SRV-001",
+      "name": "Bespoke Two-Piece Suit",
+      "category": "Bespoke",
+      "description": "Custom drafted pattern with basted fitting, hand-rolled lapels, Italian horn buttons, and personalized lining.",
+      "base_price": 18500,
+      "duration_days": 14,
+      "appointment_minutes": 60,
+      "fabric_options": [
+        "Super 120s Wool",
+        "Charcoal Flannel",
+        "Navy Tropical Wool",
+        "Customer Fabric"
+      ],
+      "image": "/static/images/bespoke-suit.jpg",
+      "active": true,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "service_id": "SRV-002",
+      "name": "Custom Tailored Dress Shirt",
+      "category": "Formalwear",
+      "description": "Precision collar, cuff, and yoke tailoring with single-needle French seams and mother-of-pearl buttons.",
+      "base_price": 2400,
+      "duration_days": 5,
+      "appointment_minutes": 30,
+      "fabric_options": [
+        "Egyptian Cotton Poplin",
+        "Giza Oxford",
+        "Pure Linen",
+        "Customer Fabric"
+      ],
+      "image": "/static/images/alterations-fabric.jpg",
+      "active": true,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "service_id": "SRV-003",
+      "name": "Bridal Lehenga & Blouse Couture",
+      "category": "Ethnic & Bridal",
+      "description": "Sculpted blouse and flared lehenga tailoring with can-can layering, concealed zippers, and delicate hand finishing.",
+      "base_price": 12500,
+      "duration_days": 16,
+      "appointment_minutes": 60,
+      "fabric_options": [
+        "Raw Silk",
+        "Banarasi Brocade",
+        "Velvet & Organza",
+        "Customer Fabric"
+      ],
+      "image": "/static/images/ethnic-bridal.jpg",
+      "active": true,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "service_id": "SRV-004",
+      "name": "Royal Sherwani & Kurta Set",
+      "category": "Ethnic & Bridal",
+      "description": "Tailored ceremonial sherwani with mandarin collar, embroidered cuffs, and matching churidar or tailored trousers.",
+      "base_price": 15000,
+      "duration_days": 14,
+      "appointment_minutes": 60,
+      "fabric_options": [
+        "Matka Silk",
+        "Chanderi Silk",
+        "Jacquard Brocade",
+        "Customer Fabric"
+      ],
+      "image": "/static/images/ethnic-bridal.jpg",
+      "active": true,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "service_id": "SRV-005",
+      "name": "Pleated or Slim Dress Trousers",
+      "category": "Formalwear",
+      "description": "High-rise or modern slim trousers with side adjusters, extended waistband tab, and custom cuff break.",
+      "base_price": 3200,
+      "duration_days": 6,
+      "appointment_minutes": 30,
+      "fabric_options": [
+        "Worsted Wool",
+        "Cotton Twill",
+        "Linen Blend",
+        "Customer Fabric"
+      ],
+      "image": "/static/images/bespoke-suit.jpg",
+      "active": true,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "service_id": "SRV-006",
+      "name": "Jacket & Blazer Restyling",
+      "category": "Alterations",
+      "description": "Shoulder refinement, waist suppression, sleeve shortening with working buttons, and lining repair.",
+      "base_price": 1800,
+      "duration_days": 4,
+      "appointment_minutes": 30,
+      "fabric_options": [
+        "Existing Garment",
+        "Matching Lining"
+      ],
+      "image": "/static/images/hero-atelier.jpg",
+      "active": true,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "service_id": "SRV-007",
+      "name": "Dress & Evening Gown Alteration",
+      "category": "Alterations",
+      "description": "Precision hemming, bodice tapering, strap adjustment, and invisible zipper replacement for gowns and dresses.",
+      "base_price": 1400,
+      "duration_days": 3,
+      "appointment_minutes": 30,
+      "fabric_options": [
+        "Existing Garment"
+      ],
+      "image": "/static/images/alterations-fabric.jpg",
+      "active": true,
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "service_id": "SRV-008",
+      "name": "Express 48-Hour Hem & Taper",
+      "category": "Express",
+      "description": "Priority turnaround for urgent trousers hemming, shirt waist tapering, and seam repairs.",
+      "base_price": 950,
+      "duration_days": 2,
+      "appointment_minutes": 20,
+      "fabric_options": [
+        "Existing Garment"
+      ],
+      "image": "/static/images/alterations-fabric.jpg",
+      "active": true,
+      "created_at": "2026-12-22T09:18:41Z"
+    }
+  ],
+  "measurements": [
+    {
+      "customer_id": "USR-CST-01",
+      "profile_id": "MSR-101",
+      "profile_name": "Evening & Bridal Blouse Fit",
+      "garment_type": "Ethnic & Bridal",
+      "unit": "in",
+      "measurements": {
+        "chest": 34.5,
+        "waist": 28.0,
+        "hips": 37.0,
+        "shoulder": 14.5,
+        "sleeve_length": 11.5,
+        "neck": 13.5,
+        "shirt_length": 15.0,
+        "inseam": 0,
+        "outseam": 40.5,
+        "thigh": 0,
+        "cuff": 10.5
+      },
+      "notes": "Prefers padded silk lining and comfortable armhole ease.",
+      "recorded_by": "Meera Deshmukh",
+      "updated_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "customer_id": "USR-CST-02",
+      "profile_id": "MSR-102",
+      "profile_name": "Classic Bespoke Suit Fit",
+      "garment_type": "Bespoke",
+      "unit": "in",
+      "measurements": {
+        "chest": 40.5,
+        "waist": 33.5,
+        "hips": 40.0,
+        "shoulder": 18.2,
+        "sleeve_length": 25.0,
+        "neck": 15.8,
+        "shirt_length": 30.0,
+        "inseam": 31.5,
+        "outseam": 41.5,
+        "thigh": 23.0,
+        "cuff": 8.5
+      },
+      "notes": "Slight right shoulder slope; prefers minimal trouser break.",
+      "recorded_by": "Aarav Kulkarni",
+      "updated_at": "2026-12-22T09:18:41Z"
+    }
+  ],
+  "appointments": [
+    {
+      "appointment_id": "APT-2001",
+      "customer_id": "USR-CST-01",
+      "customer_name": "Ananya Sharma",
+      "customer_phone": "+91 98450 31001",
+      "customer_email": "ananya@tailorbooking.local",
+      "service_id": "SRV-003",
+      "service_name": "Bridal Lehenga & Blouse Couture",
+      "appointment_type": "First Fitting",
+      "appointment_date": "2026-12-23",
+      "time_slot": "11:00 AM",
+      "tailor_id": "USR-TLR-02",
+      "tailor_name": "Meera Deshmukh",
+      "status": "Confirmed",
+      "notes": "Bring bridal footwear to verify lehenga hem height.",
+      "linked_order_id": "ORD-1001",
+      "delivery_preference": "Home Delivery",
+      "delivery_address": "42 Indiranagar 12th Main, Bengaluru",
+      "created_at": "2026-12-22T09:18:41Z",
+      "updated_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "appointment_id": "APT-2002",
+      "customer_id": "USR-CST-02",
+      "customer_name": "Vikram Mehta",
+      "customer_phone": "+91 98450 31002",
+      "customer_email": "vikram@tailorbooking.local",
+      "service_id": "SRV-001",
+      "service_name": "Bespoke Two-Piece Suit",
+      "appointment_type": "Measurement",
+      "appointment_date": "2026-12-24",
+      "time_slot": "04:00 PM",
+      "tailor_id": "USR-TLR-01",
+      "tailor_name": "Aarav Kulkarni",
+      "status": "Confirmed",
+      "notes": "Navy wool swatch selected for boardroom suit.",
+      "linked_order_id": "ORD-1002",
+      "delivery_preference": "Store Pickup",
+      "delivery_address": "",
+      "created_at": "2026-12-22T09:18:41Z",
+      "updated_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "appointment_id": "APT-2003",
+      "customer_id": "USR-CST-01",
+      "customer_name": "Ananya Sharma",
+      "customer_phone": "+91 98450 31001",
+      "customer_email": "ananya@tailorbooking.local",
+      "service_id": "SRV-007",
+      "service_name": "Dress & Evening Gown Alteration",
+      "appointment_type": "Alteration Drop-off",
+      "appointment_date": "2026-12-25",
+      "time_slot": "02:30 PM",
+      "tailor_id": "",
+      "tailor_name": "Unassigned",
+      "status": "Pending",
+      "notes": "Silk cocktail dress hem needs raising by 1.5 inches.",
+      "linked_order_id": "",
+      "delivery_preference": "Home Delivery",
+      "delivery_address": "42 Indiranagar 12th Main, Bengaluru",
+      "created_at": "2026-12-22T09:18:41Z",
+      "updated_at": "2026-12-22T09:18:41Z"
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "ORD-1001",
+      "appointment_id": "APT-2001",
+      "customer_id": "USR-CST-01",
+      "customer_name": "Ananya Sharma",
+      "customer_phone": "+91 98450 31001",
+      "customer_email": "ananya@tailorbooking.local",
+      "tailor_id": "USR-TLR-02",
+      "tailor_name": "Meera Deshmukh",
+      "service_id": "SRV-003",
+      "service_name": "Bridal Lehenga & Blouse Couture",
+      "garment_title": "Burgundy Raw Silk Bridal Lehenga",
+      "fabric_choice": "Raw Silk",
+      "color_notes": "Deep Burgundy with Antique Gold Zari",
+      "quantity": 1,
+      "total_price": 12500,
+      "payment_status": "Deposit Paid",
+      "measurement_profile_id": "MSR-101",
+      "measurement_snapshot": {
+        "chest": 34.5,
+        "waist": 28.0,
+        "hips": 37.0,
+        "shoulder": 14.5,
+        "sleeve_length": 11.5,
+        "neck": 13.5,
+        "shirt_length": 15.0,
+        "inseam": 0,
+        "outseam": 40.5,
+        "thigh": 0,
+        "cuff": 10.5
+      },
+      "stage": "Trial Ready",
+      "priority": "Express",
+      "estimated_delivery_date": "2026-12-27",
+      "stage_history": [
+        {
+          "stage": "Order Placed",
+          "note": "Booking confirmed with silk swatch reservation.",
+          "updated_by": "Kavita Nair",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Measured",
+          "note": "Bridal blouse & lehenga measurements locked.",
+          "updated_by": "Meera Deshmukh",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Cutting",
+          "note": "Panel cutting complete with border alignment.",
+          "updated_by": "Meera Deshmukh",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Stitching",
+          "note": "Blouse assembly and can-can skirt stitched.",
+          "updated_by": "Meera Deshmukh",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Trial Ready",
+          "note": "Ready for customer's first fitting session.",
+          "updated_by": "Meera Deshmukh",
+          "timestamp": "2026-12-22T09:18:41Z"
+        }
+      ],
+      "created_at": "2026-12-22T09:18:41Z",
+      "updated_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "order_id": "ORD-1002",
+      "appointment_id": "APT-2002",
+      "customer_id": "USR-CST-02",
+      "customer_name": "Vikram Mehta",
+      "customer_phone": "+91 98450 31002",
+      "customer_email": "vikram@tailorbooking.local",
+      "tailor_id": "USR-TLR-01",
+      "tailor_name": "Aarav Kulkarni",
+      "service_id": "SRV-001",
+      "service_name": "Bespoke Two-Piece Suit",
+      "garment_title": "Midnight Navy Two-Piece Suit",
+      "fabric_choice": "Super 120s Wool",
+      "color_notes": "Midnight Navy with Bemberg Burgundy Lining",
+      "quantity": 1,
+      "total_price": 18500,
+      "payment_status": "Deposit Paid",
+      "measurement_profile_id": "MSR-102",
+      "measurement_snapshot": {
+        "chest": 40.5,
+        "waist": 33.5,
+        "hips": 40.0,
+        "shoulder": 18.2,
+        "sleeve_length": 25.0,
+        "neck": 15.8,
+        "shirt_length": 30.0,
+        "inseam": 31.5,
+        "outseam": 41.5,
+        "thigh": 23.0,
+        "cuff": 8.5
+      },
+      "stage": "Stitching",
+      "priority": "Standard",
+      "estimated_delivery_date": "2026-12-31",
+      "stage_history": [
+        {
+          "stage": "Order Placed",
+          "note": "Order logged for bespoke canvas suit.",
+          "updated_by": "Kavita Nair",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Measured",
+          "note": "Full posture and drape measurements captured.",
+          "updated_by": "Aarav Kulkarni",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Cutting",
+          "note": "Wool panels chalked and hand-cut.",
+          "updated_by": "Aarav Kulkarni",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Stitching",
+          "note": "Horsehair canvas basting in progress.",
+          "updated_by": "Aarav Kulkarni",
+          "timestamp": "2026-12-22T09:18:41Z"
+        }
+      ],
+      "created_at": "2026-12-22T09:18:41Z",
+      "updated_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "order_id": "ORD-1003",
+      "appointment_id": "",
+      "customer_id": "USR-CST-02",
+      "customer_name": "Vikram Mehta",
+      "customer_phone": "+91 98450 31002",
+      "customer_email": "vikram@tailorbooking.local",
+      "tailor_id": "USR-TLR-03",
+      "tailor_name": "Rohan Verma",
+      "service_id": "SRV-002",
+      "service_name": "Custom Tailored Dress Shirt",
+      "garment_title": "Crisp White Egyptian Cotton Shirt (x2)",
+      "fabric_choice": "Egyptian Cotton Poplin",
+      "color_notes": "Optic White, Semi-Spread Collar",
+      "quantity": 2,
+      "total_price": 4800,
+      "payment_status": "Paid",
+      "measurement_profile_id": "MSR-102",
+      "measurement_snapshot": {
+        "chest": 40.5,
+        "waist": 33.5,
+        "hips": 40.0,
+        "shoulder": 18.2,
+        "sleeve_length": 25.0,
+        "neck": 15.8,
+        "shirt_length": 30.0,
+        "inseam": 31.5,
+        "outseam": 41.5,
+        "thigh": 23.0,
+        "cuff": 8.5
+      },
+      "stage": "Ready for Delivery",
+      "priority": "Standard",
+      "estimated_delivery_date": "2026-12-23",
+      "stage_history": [
+        {
+          "stage": "Order Placed",
+          "note": "Repeat order from Classic Fit profile.",
+          "updated_by": "Kavita Nair",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Stitching",
+          "note": "Single-needle stitching completed.",
+          "updated_by": "Rohan Verma",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Finishing",
+          "note": "Steam pressed and collar stays inserted.",
+          "updated_by": "Rohan Verma",
+          "timestamp": "2026-12-22T09:18:41Z"
+        },
+        {
+          "stage": "Ready for Delivery",
+          "note": "Packed in breathable garment bag.",
+          "updated_by": "Rohan Verma",
+          "timestamp": "2026-12-22T09:18:41Z"
+        }
+      ],
+      "created_at": "2026-12-22T09:18:41Z",
+      "updated_at": "2026-12-22T09:18:41Z"
+    }
+  ],
+  "deliveries": [
+    {
+      "delivery_id": "DEL-3001",
+      "order_id": "ORD-1003",
+      "customer_id": "USR-CST-02",
+      "customer_name": "Vikram Mehta",
+      "customer_phone": "+91 98450 31002",
+      "method": "Home Delivery",
+      "scheduled_date": "2026-12-23",
+      "time_window": "04:00 PM - 07:00 PM",
+      "address": "18 Koramangala 4th Block, Bengaluru",
+      "courier_name": "Atelier Courier - Suresh",
+      "status": "Scheduled",
+      "customer_confirmed": true,
+      "notes": "Garment hanger bag; call 15 mins prior to arrival.",
+      "updated_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "delivery_id": "DEL-3002",
+      "order_id": "ORD-1001",
+      "customer_id": "USR-CST-01",
+      "customer_name": "Ananya Sharma",
+      "customer_phone": "+91 98450 31001",
+      "method": "Home Delivery",
+      "scheduled_date": "2026-12-27",
+      "time_window": "01:00 PM - 04:00 PM",
+      "address": "42 Indiranagar 12th Main, Bengaluru",
+      "courier_name": "Pending Assignment",
+      "status": "Scheduled",
+      "customer_confirmed": false,
+      "notes": "Tentative post-trial delivery date.",
+      "updated_at": "2026-12-22T09:18:41Z"
+    }
+  ],
+  "feedback": [
+    {
+      "feedback_id": "FBK-4001",
+      "customer_id": "USR-CST-02",
+      "customer_name": "Vikram Mehta",
+      "order_id": "ORD-1003",
+      "appointment_id": "",
+      "type": "Review",
+      "rating": 5,
+      "subject": "Impeccable shirt collar finish",
+      "message": "The collar roll and cuff sizing on my previous Giza shirt order were spotless. Excited for the navy suit next!",
+      "status": "Resolved",
+      "admin_response": "Thank you Vikram! We saved your exact collar note in your Classic Bespoke profile.",
+      "resolved_by": "Kavita Nair",
+      "created_at": "2026-12-22T09:18:41Z",
+      "updated_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "feedback_id": "FBK-4002",
+      "customer_id": "USR-CST-01",
+      "customer_name": "Ananya Sharma",
+      "order_id": "ORD-1001",
+      "appointment_id": "APT-2001",
+      "type": "Alteration Request",
+      "rating": null,
+      "subject": "Extra tassel finish on lehenga drawstring",
+      "message": "Could we include handmade silk latkans matching the antique gold border before final finishing?",
+      "status": "Open",
+      "admin_response": "",
+      "resolved_by": "",
+      "created_at": "2026-12-22T09:18:41Z",
+      "updated_at": "2026-12-22T09:18:41Z"
+    }
+  ],
+  "notifications": [
+    {
+      "notification_id": "NTF-5001",
+      "event_type": "APPOINTMENT_CONFIRMED",
+      "recipient_id": "USR-CST-01",
+      "recipient_name": "Ananya Sharma",
+      "recipient_contact": "ananya@tailorbooking.local",
+      "subject": "TailorBooking: Fitting Confirmed (APT-2001)",
+      "message": "Hello Ananya Sharma, your First Fitting for Bridal Lehenga & Blouse Couture with Meera Deshmukh is confirmed for 2026-12-23 at 11:00 AM.",
+      "related_entity_id": "APT-2001",
+      "channel": "LOCAL_SIMULATED_SNS",
+      "sns_message_id": "SIM-SNS-SEED-001",
+      "delivery_status": "SIMULATED",
+      "created_at": "2026-12-22T09:18:41Z"
+    },
+    {
+      "notification_id": "NTF-5002",
+      "event_type": "ORDER_STAGE_UPDATED",
+      "recipient_id": "USR-CST-02",
+      "recipient_name": "Vikram Mehta",
+      "recipient_contact": "vikram@tailorbooking.local",
+      "subject": "TailorBooking: Order Ready for Delivery (ORD-1003)",
+      "message": "Great news Vikram Mehta! Your order Crisp White Egyptian Cotton Shirt (x2) is now Ready for Delivery. Scheduled delivery window: 2026-12-23, 04:00 PM - 07:00 PM.",
+      "related_entity_id": "ORD-1003",
+      "channel": "LOCAL_SIMULATED_SNS",
+      "sns_message_id": "SIM-SNS-SEED-002",
+      "delivery_status": "SIMULATED",
+      "created_at": "2026-12-22T09:18:41Z"
+    }
+  ]
+}

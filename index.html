@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}TailorBooking — Bespoke Tailoring Appointments, Order Tracking &amp; Delivery{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow">Bespoke Atelier &middot; Powered by Flask &amp; AWS</div>
+      <h1>Precision Tailoring, Scheduled Effortlessly in the Cloud.</h1>
+      <p class="hero-lead">
+        Book fitting appointments without scheduling conflicts, preserve reusable measurement profiles, track every garment from cutting to finishing, and receive automated SNS confirmations and delivery updates.
+      </p>
+      <div class="hero-cta">
+        <a href="{{ url_for('book_page') }}" class="btn btn-primary btn-lg">Book an Appointment</a>
+        <a href="{{ url_for('track_page') }}" class="btn btn-outline btn-lg">Track Your Order</a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item">
+          <strong>{{ stats.active_services }}+</strong>
+          <span>Tailoring Services</span>
+        </div>
+        <div class="trust-item">
+          <strong>{{ stats.master_tailors }}</strong>
+          <span>Master Tailors</span>
+        </div>
+        <div class="trust-item">
+          <strong>{{ stats.total_orders }}</strong>
+          <span>Orders Managed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card">
+        <img src="{{ url_for('static', filename='images/hero-atelier.jpg') }}" alt="TailorBooking bespoke tailoring studio cutting table" />
+      </div>
+      <div class="hero-float">
+        <div class="hero-float-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3Z"></path>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+          </svg>
+        </div>
+        <div>
+          <strong style="display:block;font-size:0.88rem;color:var(--navy);">Instant SNS Alerts</strong>
+          <span class="small text-muted">Confirmations on booking, trials &amp; delivery dispatch.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Signature Craftsmanship</div>
+        <h2>Featured Tailoring Services</h2>
+      </div>
+      <a href="{{ url_for('services_page') }}" class="btn btn-outline">View All Services &rarr;</a>
+    </div>
+
+    <div class="grid-4">
+      {% for service in featured_services %}
+      <article class="card service-card card-hover">
+        <div class="service-img">
+          <img src="{{ service.image }}" alt="{{ service.name }}" loading="lazy" />
+          <span class="service-cat">{{ service.category }}</span>
+        </div>
+        <div class="service-body">
+          <h3 style="font-size:1.12rem;">{{ service.name }}</h3>
+          <p class="small text-muted" style="margin-bottom:0.85rem;">{{ service.description }}</p>
+          <div class="service-meta">
+            <div>
+              <div class="price-tag">&#8377;{{ "{:,.0f}".format(service.base_price) }}</div>
+              <div class="small text-muted">Est. {{ service.duration_days }} days</div>
+            </div>
+            <a href="{{ url_for('book_page', service_id=service.service_id) }}" class="btn btn-primary btn-sm">Book</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="text-center" style="max-width:640px;margin:0 auto 2.5rem;">
+      <div class="eyebrow">Seamless Workflow</div>
+      <h2>How TailorBooking Works</h2>
+      <p class="text-muted">Replacing manual registers and missed phone calls with a centralized, cloud-native atelier workflow.</p>
+    </div>
+    <div class="grid-4">
+      <div class="card step-card">
+        <div class="step-num">01</div>
+        <h3>Book a Slot</h3>
+        <p class="small text-muted">Choose a service, preferred tailor, date, and live-checked time slot. Receive immediate booking confirmation.</p>
+      </div>
+      <div class="card step-card">
+        <div class="step-num">02</div>
+        <h3>Capture Measurements</h3>
+        <p class="small text-muted">Master tailors log exact body measurements into reusable profiles stored securely in Amazon DynamoDB.</p>
+      </div>
+      <div class="card step-card">
+        <div class="step-num">03</div>
+        <h3>Track Every Stage</h3>
+        <p class="small text-muted">Follow your garment live from cutting and stitching through trial fitting, finishing, and quality inspection.</p>
+      </div>
+      <div class="card step-card">
+        <div class="step-num">04</div>
+        <h3>Scheduled Delivery</h3>
+        <p class="small text-muted">Confirm store pickup or home delivery windows with real-time status notifications via Amazon SNS.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Our Artisans</div>
+        <h2>Meet the Master Tailors</h2>
+      </div>
+      <a href="{{ url_for('book_page') }}" class="btn btn-gold">Reserve With a Tailor</a>
+    </div>
+    <div class="grid-3">
+      {% for tailor in tailors %}
+      <div class="card tailor-card card-hover">
+        <div style="display:flex;align-items:center;gap:0.9rem;">
+          <div class="avatar">{{ tailor.full_name.split()[0][0] }}{{ tailor.full_name.split()[-1][0] }}</div>
+          <div>
+            <h3 style="margin:0;font-size:1.18rem;">{{ tailor.full_name }}</h3>
+            <span class="small text-gold" style="font-weight:600;">{{ tailor.specialty }}</span>
+          </div>
+        </div>
+        <p class="small text-muted" style="margin:0;">{{ tailor.bio }}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:0.75rem;border-top:1px solid var(--border);margin-top:auto;">
+          <span class="badge badge-sage">{{ tailor.availability_status }}</span>
+          <span class="small text-muted"><strong>{{ tailor.experience_years }} yrs</strong> &middot; &#9733; {{ tailor.rating }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Cloud Infrastructure</div>
+        <h2>Built on Secure AWS Architecture</h2>
+      </div>
+      <span class="mode-pill {% if app_status.mode == 'aws' %}aws{% endif %}">
+        <span class="dot"></span> Currently: {{ app_status.mode_label }}
+      </span>
+    </div>
+    <div class="aws-grid">
+      <div class="aws-card">
+        <span class="aws-tag">Compute &amp; Hosting</span>
+        <h4>Amazon EC2</h4>
+        <p>Hosts the Python Flask application via Gunicorn with health checks and production-ready environment configuration.</p>
+      </div>
+      <div class="aws-card">
+        <span class="aws-tag">NoSQL Database</span>
+        <h4>Amazon DynamoDB</h4>
+        <p>8 purpose-built tables storing users, services, measurements, appointments, orders, deliveries, feedback, and notifications.</p>
+      </div>
+      <div class="aws-card">
+        <span class="aws-tag">Security &amp; Access</span>
+        <h4>AWS IAM Roles</h4>
+        <p>Least-privilege EC2 instance profile using Boto3's default credential chain — zero hardcoded access keys.</p>
+      </div>
+      <div class="aws-card">
+        <span class="aws-tag">Automated Alerts</span>
+        <h4>Amazon SNS</h4>
+        <p>Publishes instant alerts for booking confirmations, tailor assignments, stage milestones, deliveries, and issue resolutions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if reviews %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:2rem;">
+      <div class="eyebrow">Client Voices</div>
+      <h2>Recent Feedback from Our Patrons</h2>
+    </div>
+    <div class="grid-3">
+      {% for rev in reviews %}
+      <div class="card">
+        <div style="color:var(--gold);margin-bottom:0.5rem;">{% for i in range(rev.rating|int) %}&#9733;{% endfor %}</div>
+        <h4 style="margin-bottom:0.35rem;">{{ rev.subject }}</h4>
+        <p class="small text-muted">"{{ rev.message }}"</p>
+        <div class="small" style="font-weight:600;color:var(--navy);">— {{ rev.customer_name }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

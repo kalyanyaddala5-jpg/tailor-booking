@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TailorBooking — Bespoke Tailoring &amp; Order Management{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
+        </span>
+        <span>
+          TailorBooking
+          <small>Cloud Atelier System</small>
+        </span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+        <li><a href="{{ url_for('services_page') }}" class="{% if request.endpoint == 'services_page' %}active{% endif %}">Services</a></li>
+        <li><a href="{{ url_for('book_page') }}" class="{% if request.endpoint == 'book_page' %}active{% endif %}">Book Fitting</a></li>
+        <li><a href="{{ url_for('track_page') }}" class="{% if request.endpoint == 'track_page' %}active{% endif %}">Track Order</a></li>
+        {% if current_user %}
+          <li>
+            <a href="{{ url_for('dashboard_redirect') }}" class="{% if request.endpoint in ['customer_dashboard','tailor_dashboard','admin_dashboard'] %}active{% endif %}">
+              {% if current_user.role == 'admin' %}Admin Portal{% elif current_user.role == 'tailor' %}Tailor Desk{% else %}My Portal{% endif %}
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-actions">
+        <span class="mode-pill {% if app_status.mode == 'aws' %}aws{% endif %}" title="{{ app_status.mode_reason }}">
+          <span class="dot"></span>
+          {% if app_status.mode == 'aws' %}AWS Live{% else %}Local Demo{% endif %}
+        </span>
+
+        {% if current_user %}
+          <span class="small text-muted" style="display:none;" id="userGreeting">{{ current_user.full_name }}</span>
+          <button type="button" class="btn btn-outline btn-sm" id="logoutBtn">Sign Out</button>
+        {% else %}
+          <a href="{{ url_for('auth_page') }}" class="btn btn-outline btn-sm">Sign In</a>
+          <a href="{{ url_for('book_page') }}" class="btn btn-primary btn-sm">Book Now</a>
+        {% endif %}
+
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% if banner_error %}
+      <div class="container" style="padding-top:1.25rem;">
+        <div class="alert alert-danger">{{ banner_error }}</div>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4 style="font-family:var(--font-serif);font-size:1.35rem;">TailorBooking</h4>
+          <p class="small" style="color:#b5bfd1;max-width:340px;">
+            Cloud-based tailoring appointment booking, measurement management, order progress tracking, and delivery scheduling powered by Flask and AWS.
+          </p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <a href="{{ url_for('services_page') }}">Service Catalog</a>
+          <a href="{{ url_for('book_page') }}">Book Appointment</a>
+          <a href="{{ url_for('track_page') }}">Track Order / Fitting</a>
+          <a href="{{ url_for('auth_page') }}">Customer &amp; Staff Login</a>
+        </div>
+        <div>
+          <h4>AWS Architecture</h4>
+          <a href="javascript:void(0)">Amazon EC2 (Flask Host)</a>
+          <a href="javascript:void(0)">Amazon DynamoDB (8 Tables)</a>
+          <a href="javascript:void(0)">AWS IAM (Instance Profile)</a>
+          <a href="javascript:void(0)">Amazon SNS (Notifications)</a>
+        </div>
+        <div>
+          <h4>Studio Hours</h4>
+          <p class="small" style="color:#b5bfd1;margin-bottom:0.4rem;">Mon – Sat: 09:30 AM – 08:30 PM</p>
+          <p class="small" style="color:#b5bfd1;margin-bottom:0.4rem;">Sunday: By Appointment</p>
+          <p class="small" style="color:#e5b864;">Mode: {{ app_status.mode_label }}</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 TailorBooking Atelier. All rights reserved.</span>
+        <span>Region: {{ app_status.aws_region }} &middot; Zero Hardcoded Credentials</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+{% block title %}My Portal — TailorBooking{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container page-header-row">
+    <div>
+      <div class="eyebrow">Customer Portal</div>
+      <h1 style="font-size:2.1rem;">Welcome, {{ current_user.full_name }}</h1>
+      <p class="text-muted" style="margin:0;">Manage your fittings, body measurements, order progress, deliveries, and support requests.</p>
+    </div>
+    <a href="{{ url_for('book_page') }}" class="btn btn-primary">+ Book New Appointment</a>
+  </div>
+</section>
+
+<section class="section" style="padding-top:2rem;" data-tabs-root>
+  <div class="container">
+    <div class="kpi-grid" id="custKpis">
+      <div class="kpi-card"><div><div class="kpi-label">Appointments</div><div class="kpi-value" id="kpiApt">–</div></div><div class="kpi-icon">📅</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">Active Orders</div><div class="kpi-value" id="kpiOrders">–</div></div><div class="kpi-icon">🧵</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">Deliveries</div><div class="kpi-value" id="kpiDel">–</div></div><div class="kpi-icon">🚚</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">Alerts &amp; SNS</div><div class="kpi-value" id="kpiNtf">–</div></div><div class="kpi-icon">✉</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="orders">My Orders</button>
+      <button class="tab-btn" data-tab="appointments">Appointments</button>
+      <button class="tab-btn" data-tab="measurements">Measurements</button>
+      <button class="tab-btn" data-tab="deliveries">Deliveries</button>
+      <button class="tab-btn" data-tab="feedback">Feedback &amp; Issues</button>
+      <button class="tab-btn" data-tab="notifications">Notifications</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-orders">
+      <div id="custOrdersList"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-appointments">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Service</th><th>Type</th><th>Date &amp; Slot</th><th>Tailor</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="custAppointmentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-measurements">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
+        <div><h3 style="margin:0;">Saved Measurement Profiles</h3><p class="small text-muted" style="margin:0;">Reused across future bespoke suits, shirts, and ethnic orders.</p></div>
+        <button class="btn btn-primary btn-sm" id="newMeasurementBtn">+ Add Profile</button>
+      </div>
+      <div class="grid-2" id="custMeasurementsList"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-deliveries">
+      <div class="grid-2" id="custDeliveriesList"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-feedback">
+      <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:1.5rem;align-items:start;" id="fbLayout">
+        <div class="card">
+          <h3 style="margin-bottom:0.9rem;">Submit Review or Issue</h3>
+          <form id="feedbackForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="fbType">Type</label>
+                <select id="fbType">
+                  <option value="Review">Review</option>
+                  <option value="Issue">Issue / Complaint</option>
+                  <option value="Alteration Request">Alteration Request</option>
+                  <option value="Delivery Delay">Delivery Delay</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="fbRating">Rating (Optional)</label>
+                <select id="fbRating">
+                  <option value="">No rating</option>
+                  <option value="5">5 - Excellent</option>
+                  <option value="4">4 - Good</option>
+                  <option value="3">3 - Average</option>
+                  <option value="2">2 - Below Average</option>
+                  <option value="1">1 - Poor</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label for="fbOrderId">Order ID (Optional)</label><input type="text" id="fbOrderId" placeholder="e.g. ORD-1001" /></div>
+            <div class="form-group"><label for="fbSubject">Subject *</label><input type="text" id="fbSubject" required placeholder="Brief summary" /></div>
+            <div class="form-group"><label for="fbMessage">Message *</label><textarea id="fbMessage" required placeholder="Share your experience or issue details..."></textarea></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Submit</button>
+          </form>
+        </div>
+        <div id="custFeedbackList" style="display:flex;flex-direction:column;gap:0.9rem;"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-notifications">
+      <div id="custNotificationsList" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Measurement Modal -->
+<div class="modal-backdrop" id="measurementModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 style="margin:0;" id="msrModalTitle">Save Measurement Profile</h3>
+      <button type="button" class="modal-close" data-close-modal="measurementModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="measurementForm">
+        <input type="hidden" id="msrProfileId" />
+        <div class="form-grid-3">
+          <div class="form-group"><label for="msrName">Profile Name *</label><input id="msrName" required placeholder="Formal Suit Fit" /></div>
+          <div class="form-group"><label for="msrType">Garment Type</label><select id="msrType"><option>Bespoke</option><option>Formalwear</option><option>Ethnic &amp; Bridal</option><option>Alterations</option></select></div>
+          <div class="form-group"><label for="msrUnit">Unit</label><select id="msrUnit"><option value="in">Inches (in)</option><option value="cm">Centimeters (cm)</option></select></div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group"><label>Chest</label><input type="number" step="0.1" id="mf_chest" /></div>
+          <div class="form-group"><label>Waist</label><input type="number" step="0.1" id="mf_waist" /></div>
+          <div class="form-group"><label>Hips</label><input type="number" step="0.1" id="mf_hips" /></div>
+          <div class="form-group"><label>Shoulder</label><input type="number" step="0.1" id="mf_shoulder" /></div>
+          <div class="form-group"><label>Sleeve Length</label><input type="number" step="0.1" id="mf_sleeve_length" /></div>
+          <div class="form-group"><label>Neck</label><input type="number" step="0.1" id="mf_neck" /></div>
+          <div class="form-group"><label>Shirt Length</label><input type="number" step="0.1" id="mf_shirt_length" /></div>
+          <div class="form-group"><label>Inseam</label><input type="number" step="0.1" id="mf_inseam" /></div>
+          <div class="form-group"><label>Outseam</label><input type="number" step="0.1" id="mf_outseam" /></div>
+          <div class="form-group"><label>Thigh</label><input type="number" step="0.1" id="mf_thigh" /></div>
+          <div class="form-group"><label>Cuff</label><input type="number" step="0.1" id="mf_cuff" /></div>
+        </div>
+        <div class="form-group"><label for="msrNotes">Fit Notes</label><textarea id="msrNotes" placeholder="Slim taper, shoulder ease, trouser break..."></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Profile</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Reschedule Modal -->
+<div class="modal-backdrop" id="rescheduleModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3 style="margin:0;">Reschedule Appointment</h3>
+      <button type="button" class="modal-close" data-close-modal="rescheduleModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="rescheduleForm">
+        <input type="hidden" id="rsAptId" />
+        <div class="form-group"><label for="rsDate">New Date *</label><input type="date" id="rsDate" required /></div>
+        <div class="form-group">
+          <label for="rsSlot">New Time Slot *</label>
+          <select id="rsSlot" required>
+            {% for slot in time_slots %}<option value="{{ slot }}">{{ slot }}</option>{% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Reschedule</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const MFIELDS = ["chest","waist","hips","shoulder","sleeve_length","neck","shirt_length","inseam","outseam","thigh","cuff"];
+    let cachedProfiles = [];
+
+    async function loadAll() {
+      try {
+        const [summary, ordersRes, aptsRes, msrRes, delRes, fbRes, ntfRes] = await Promise.all([
+          TB.api("/api/analytics/summary"),
+          TB.api("/api/orders"),
+          TB.api("/api/appointments"),
+          TB.api("/api/measurements"),
+          TB.api("/api/deliveries"),
+          TB.api("/api/feedback"),
+          TB.api("/api/notifications"),
+        ]);
+
+        document.getElementById("kpiApt").textContent = summary.total_appointments;
+        document.getElementById("kpiOrders").textContent = summary.active_orders;
+        document.getElementById("kpiDel").textContent = summary.scheduled_deliveries;
+        document.getElementById("kpiNtf").textContent = summary.total_notifications;
+
+        renderOrders(ordersRes.orders || []);
+        renderAppointments(aptsRes.appointments || []);
+        cachedProfiles = msrRes.measurements || [];
+        renderMeasurements(cachedProfiles);
+        renderDeliveries(delRes.deliveries || []);
+        renderFeedback(fbRes.feedback || []);
+        renderNotifications(ntfRes.notifications || []);
+      } catch (err) {
+        TB.toast(err.message, "error");
+      }
+    }
+
+    function renderOrders(orders) {
+      const el = document.getElementById("custOrdersList");
+      if (!orders.length) {
+        el.innerHTML = `<div class="empty-state">No tailoring orders yet. <a href="/book" class="text-gold" style="font-weight:600;">Book a fitting to get started &rarr;</a></div>`;
+        return;
+      }
+      el.innerHTML = orders.map((o) => `
+        <div class="card" style="margin-bottom:1.15rem;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+            <div>
+              <span class="mono text-gold" style="font-weight:700;">${TB.escape(o.order_id)}</span>
+              <h3 style="margin:0.15rem 0;">${TB.escape(o.garment_title)}</h3>
+              <div class="small text-muted">${TB.escape(o.service_name)} &middot; Fabric: ${TB.escape(o.fabric_choice)} &middot; Tailor: <strong>${TB.escape(o.tailor_name)}</strong></div>
+            </div>
+            <div style="text-align:right;">
+              <span class="badge ${TB.badgeClass(o.stage)}">${TB.escape(o.stage)}</span>
+              <span class="badge ${TB.badgeClass(o.payment_status)}">${TB.escape(o.payment_status)}</span>
+              <div class="small text-muted" style="margin-top:0.35rem;">Est. Delivery: <strong>${TB.escape(o.estimated_delivery_date)}</strong> &middot; ${TB.currency(o.total_price)}</div>
+            </div>
+          </div>
+          ${TB.renderStepper(o.stage)}
+          ${(o.stage_history || []).length ? `<div class="small text-muted">Latest update: <strong>${TB.escape(o.stage_history[o.stage_history.length - 1].note)}</strong> (${TB.formatDateTime(o.stage_history[o.stage_history.length - 1].timestamp)})</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderAppointments(apts) {
+      const body = document.getElementById("custAppointmentsBody");
+      if (!apts.length) {
+        body.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No appointments booked yet.</td></tr>`;
+        return;
+      }
+      body.innerHTML = apts.map((a) => `
+        <tr>
+          <td class="mono">${TB.escape(a.appointment_id)}</td>
+          <td><strong>${TB.escape(a.service_name)}</strong></td>
+          <td>${TB.escape(a.appointment_type)}</td>
+          <td>${TB.escape(a.appointment_date)}<br/><span class="small text-muted">${TB.escape(a.time_slot)}</span></td>
+          <td>${TB.escape(a.tailor_name)}</td>
+          <td><span class="badge ${TB.badgeClass(a.status)}">${TB.escape(a.status)}</span></td>
+          <td>
+            ${!["Cancelled","Completed"].includes(a.status) ? `
+              <button class="btn btn-outline btn-sm" onclick="openReschedule('${TB.escape(a.appointment_id)}','${TB.escape(a.appointment_date)}','${TB.escape(a.time_slot)}')">Reschedule</button>
+              <button class="btn btn-danger btn-sm" onclick="cancelApt('${TB.escape(a.appointment_id)}')">Cancel</button>
+            ` : `<span class="small text-muted">${a.linked_order_id ? TB.escape(a.linked_order_id) : "—"}</span>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderMeasurements(list) {
+      const el = document.getElementById("custMeasurementsList");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No measurement profiles saved yet. Click "+ Add Profile" to create one.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((m) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <h3 style="margin:0;">${TB.escape(m.profile_name)}</h3>
+              <span class="small text-muted">${TB.escape(m.garment_type)} &middot; Unit: ${TB.escape(m.unit)} &middot; Updated by ${TB.escape(m.recorded_by)}</span>
+            </div>
+            <span class="mono small text-gold">${TB.escape(m.profile_id)}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.45rem;margin:0.9rem 0;">
+            ${Object.entries(m.measurements || {}).filter(([,v]) => Number(v) > 0).map(([k,v]) => `
+              <div style="background:var(--surface-alt);padding:0.45rem 0.6rem;border-radius:8px;">
+                <div style="font-size:0.7rem;color:var(--muted);text-transform:capitalize;">${TB.escape(k.replace("_"," "))}</div>
+                <strong class="small">${v} ${TB.escape(m.unit)}</strong>
+              </div>
+            `).join("")}
+          </div>
+          ${m.notes ? `<p class="small text-muted" style="margin-bottom:0.85rem;">${TB.escape(m.notes)}</p>` : ""}
+          <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-outline btn-sm" onclick="editMeasurement('${TB.escape(m.profile_id)}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMeasurement('${TB.escape(m.profile_id)}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDeliveries(list) {
+      const el = document.getElementById("custDeliveriesList");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No delivery schedules yet. Deliveries are scheduled once your order is created.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((d) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <span class="mono text-gold small">${TB.escape(d.delivery_id)} &middot; ${TB.escape(d.order_id)}</span>
+              <h3 style="margin:0.15rem 0;">${TB.escape(d.method)}</h3>
+            </div>
+            <span class="badge ${TB.badgeClass(d.status)}">${TB.escape(d.status)}</span>
+          </div>
+          <div class="small" style="margin:0.65rem 0;line-height:1.7;">
+            <div><strong>Date:</strong> ${TB.escape(d.scheduled_date)} (${TB.escape(d.time_window)})</div>
+            ${d.address ? `<div><strong>Address:</strong> ${TB.escape(d.address)}</div>` : ""}
+            <div><strong>Courier / Handoff:</strong> ${TB.escape(d.courier_name)}</div>
+            ${d.notes ? `<div class="text-muted">${TB.escape(d.notes)}</div>` : ""}
+          </div>
+          ${d.customer_confirmed
+            ? `<span class="badge badge-sage">&#10003; Confirmed by You</span>`
+            : `<button class="btn btn-success btn-sm" onclick="confirmDelivery('${TB.escape(d.delivery_id)}')">Confirm Delivery Slot</button>`}
+        </div>
+      `).join("");
+    }
+
+    function renderFeedback(list) {
+      const el = document.getElementById("custFeedbackList");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state">No feedback or requests submitted yet.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((f) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <div><strong>${TB.escape(f.subject)}</strong> <span class="badge badge-neutral">${TB.escape(f.type)}</span></div>
+            <span class="badge ${TB.badgeClass(f.status)}">${TB.escape(f.status)}</span>
+          </div>
+          <p class="small text-muted" style="margin:0.5rem 0;">${TB.escape(f.message)}</p>
+          ${f.admin_response ? `<div class="alert alert-success" style="margin:0.5rem 0 0;font-size:0.82rem;"><strong>Atelier Response:</strong>&nbsp;${TB.escape(f.admin_response)}</div>` : ""}
+          <div class="small text-muted" style="margin-top:0.5rem;">${TB.escape(f.feedback_id)} &middot; ${TB.formatDateTime(f.created_at)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderNotifications(list) {
+      const el = document.getElementById("custNotificationsList");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state">No notifications yet.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((n) => `
+        <div class="card" style="padding:1rem 1.2rem;">
+          <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+            <strong>${TB.escape(n.subject)}</strong>
+            <span class="badge ${TB.badgeClass(n.delivery_status)}">${TB.escape(n.delivery_status)} &middot; ${TB.escape(n.channel)}</span>
+          </div>
+          <p class="small text-muted" style="margin:0.35rem 0;">${TB.escape(n.message)}</p>
+          <div class="small mono text-muted">Ref: ${TB.escape(n.sns_message_id)} &middot; ${TB.formatDateTime(n.created_at)}</div>
+        </div>
+      `).join("");
+    }
+
+    // Actions
+    window.cancelApt = async (id) => {
+      if (!confirm(`Cancel appointment ${id}?`)) return;
+      try {
+        await TB.api(`/api/appointments/${id}`, { method: "PATCH", body: { status: "Cancelled" } });
+        TB.toast(`Appointment ${id} cancelled. SNS update sent.`, "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    };
+
+    window.openReschedule = (id, d, slot) => {
+      document.getElementById("rsAptId").value = id;
+      document.getElementById("rsDate").value = d;
+      document.getElementById("rsSlot").value = slot;
+      TB.openModal("rescheduleModal");
+    };
+
+    document.getElementById("rescheduleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("rsAptId").value;
+      try {
+        await TB.api(`/api/appointments/${id}`, {
+          method: "PATCH",
+          body: { appointment_date: document.getElementById("rsDate").value, time_slot: document.getElementById("rsSlot").value },
+        });
+        TB.closeModal("rescheduleModal");
+        TB.toast("Appointment rescheduled! Confirmation sent.", "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    });
+
+    document.getElementById("newMeasurementBtn").addEventListener("click", () => {
+      document.getElementById("measurementForm").reset();
+      document.getElementById("msrProfileId").value = "";
+      document.getElementById("msrModalTitle").textContent = "Add Measurement Profile";
+      TB.openModal("measurementModal");
+    });
+
+    window.editMeasurement = (pid) => {
+      const p = cachedProfiles.find((x) => x.profile_id === pid);
+      if (!p) return;
+      document.getElementById("msrProfileId").value = p.profile_id;
+      document.getElementById("msrName").value = p.profile_name;
+      document.getElementById("msrType").value = p.garment_type;
+      document.getElementById("msrUnit").value = p.unit;
+      document.getElementById("msrNotes").value = p.notes || "";
+      MFIELDS.forEach((f) => {
+        document.getElementById(`mf_${f}`).value = (p.measurements || {})[f] || "";
+      });
+      document.getElementById("msrModalTitle").textContent = `Edit ${p.profile_name}`;
+      TB.openModal("measurementModal");
+    };
+
+    window.deleteMeasurement = async (pid) => {
+      if (!confirm("Delete this measurement profile?")) return;
+      try {
+        await TB.api(`/api/measurements/${pid}`, { method: "DELETE" });
+        TB.toast("Measurement profile deleted.", "success");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    };
+
+    document.getElementById("measurementForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const measurements = {};
+      MFIELDS.forEach((f) => { measurements[f] = document.getElementById(`mf_${f}`).value || 0; });
+      try {
+        await TB.api("/api/measurements", {
+          method: "POST",
+          body: {
+            profile_id: document.getElementById("msrProfileId").value,
+            profile_name: document.getElementById("msrName").value.trim(),
+            garment_type: document.getElementById("msrType").value,
+            unit: document.getElementById("msrUnit").value,
+            notes: document.getElementById("msrNotes").value.trim(),
+            measurements,
+          },
+        });
+        TB.closeModal("measurementModal");
+        TB.toast("Measurement profile saved!", "success");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    });
+
+    window.confirmDelivery = async (id) => {
+      try {
+        await TB.api(`/api/deliveries/${id}`, { method: "PATCH", body: { customer_confirmed: true } });
+        TB.toast("Delivery slot confirmed!", "success");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    };
+
+    document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await TB.api("/api/feedback", {
+          method: "POST",
+          body: {
+            type: document.getElementById("fbType").value,
+            rating: document.getElementById("fbRating").value || null,
+            order_id: document.getElementById("fbOrderId").value.trim(),
+            subject: document.getElementById("fbSubject").value.trim(),
+            message: document.getElementById("fbMessage").value.trim(),
+          },
+        });
+        document.getElementById("feedbackForm").reset();
+        TB.toast("Feedback submitted! Thank you.", "success");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    });
+
+    loadAll();
+  })();
+</script>
+<style>
+  @media (max-width: 820px) { #fbLayout { grid-template-columns: 1fr !important; } }
+</style>
+{% endblock %}

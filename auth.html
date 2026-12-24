@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Sign In / Register — TailorBooking{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-wrap">
+    <div class="auth-side">
+      <div>
+        <div class="eyebrow" style="color:var(--gold);">TailorBooking Portal</div>
+        <h2 style="font-size:2rem;margin-bottom:0.85rem;">One Atelier Platform for Customers, Tailors &amp; Admins.</h2>
+        <p style="color:#c6d0df;font-size:0.94rem;">
+          Sign in to manage fitting appointments, maintain your bespoke measurement profiles, track garments across every stitching stage, schedule deliveries, or administer the studio.
+        </p>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.14);padding-top:1.1rem;">
+        <div class="small" style="color:var(--gold);font-weight:700;margin-bottom:0.3rem;">RUNTIME MODE</div>
+        <div class="small" style="color:#d6deea;">{{ app_status.mode_label }}</div>
+        <div class="small" style="color:#97a5bc;margin-top:0.2rem;">{{ app_status.auth_method }}</div>
+      </div>
+    </div>
+
+    <div class="auth-form-pane">
+      <div class="tabs" style="margin-bottom:1.25rem;">
+        <button class="tab-btn {% if initial_mode != 'register' %}active{% endif %}" id="tabLoginBtn" type="button">Sign In</button>
+        <button class="tab-btn {% if initial_mode == 'register' %}active{% endif %}" id="tabRegisterBtn" type="button">Create Customer Account</button>
+      </div>
+
+      <form id="loginForm" style="{% if initial_mode == 'register' %}display:none;{% endif %}">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" required placeholder="you@tailorbooking.local" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.35rem;" id="loginSubmitBtn">Sign In to Portal</button>
+
+        {% if app_status.mode == 'local' %}
+        <div class="demo-creds">
+          <div class="small" style="font-weight:700;color:var(--navy);">Local Demo Quick-Fill Accounts</div>
+          <div class="small text-muted">Click a role to populate demo credentials:</div>
+          <div class="demo-cred-btns">
+            <button type="button" class="btn btn-outline btn-sm" data-demo="customer">Customer</button>
+            <button type="button" class="btn btn-outline btn-sm" data-demo="tailor">Master Tailor</button>
+            <button type="button" class="btn btn-outline btn-sm" data-demo="admin">Admin</button>
+          </div>
+        </div>
+        {% endif %}
+      </form>
+
+      <form id="registerForm" style="{% if initial_mode != 'register' %}display:none;{% endif %}">
+        <div class="form-group">
+          <label for="regName">Full Name *</label>
+          <input type="text" id="regName" required placeholder="Priya Krishnan" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="regEmail">Email Address *</label>
+            <input type="email" id="regEmail" required placeholder="priya@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="regPhone">Phone Number *</label>
+            <input type="tel" id="regPhone" required placeholder="+91 98XXX XXXXX" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regAddress">Delivery Address</label>
+          <input type="text" id="regAddress" placeholder="Apartment, street, city" />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password (min 6 characters) *</label>
+          <input type="password" id="regPassword" minlength="6" required placeholder="Create a secure password" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;margin-top:0.35rem;" id="regSubmitBtn">Create Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const nextUrl = {{ next_url|tojson }};
+    const loginTab = document.getElementById("tabLoginBtn");
+    const regTab = document.getElementById("tabRegisterBtn");
+    const loginForm = document.getElementById("loginForm");
+    const regForm = document.getElementById("registerForm");
+
+    function showMode(mode) {
+      const isReg = mode === "register";
+      loginTab.classList.toggle("active", !isReg);
+      regTab.classList.toggle("active", isReg);
+      loginForm.style.display = isReg ? "none" : "block";
+      regForm.style.display = isReg ? "block" : "none";
+    }
+    loginTab.addEventListener("click", () => showMode("login"));
+    regTab.addEventListener("click", () => showMode("register"));
+
+    const demoMap = {
+      customer: ["ananya@tailorbooking.local", "Customer@123"],
+      tailor: ["aarav@tailorbooking.local", "Tailor@123"],
+      admin: ["admin@tailorbooking.local", "Admin@123"],
+    };
+    document.querySelectorAll("[data-demo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pair = demoMap[btn.dataset.demo];
+        document.getElementById("loginEmail").value = pair[0];
+        document.getElementById("loginPassword").value = pair[1];
+        TB.toast(`Filled ${btn.dataset.demo} demo credentials. Click Sign In.`, "info");
+      });
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        const res = await TB.api("/api/auth/login", {
+          method: "POST",
+          body: {
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value,
+          },
+        });
+        TB.toast(`Welcome back, ${res.user.full_name}!`, "success");
+        window.location.href = nextUrl || "/dashboard";
+      } catch (err) {
+        TB.toast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "Sign In to Portal";
+      }
+    });
+
+    regForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("regSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+      try {
+        await TB.api("/api/auth/register", {
+          method: "POST",
+          body: {
+            full_name: document.getElementById("regName").value.trim(),
+            email: document.getElementById("regEmail").value.trim(),
+            phone: document.getElementById("regPhone").value.trim(),
+            address: document.getElementById("regAddress").value.trim(),
+            password: document.getElementById("regPassword").value,
+          },
+        });
+        TB.toast("Account created! Redirecting to your portal...", "success");
+        window.location.href = "/dashboard";
+      } catch (err) {
+        TB.toast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+      }
+    });
+  })();
+</script>
+{% endblock %}

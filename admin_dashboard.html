@@ -1,0 +1,619 @@
+{% extends "base.html" %}
+{% block title %}Admin Command Center — TailorBooking{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container page-header-row">
+    <div>
+      <div class="eyebrow">Atelier Administration</div>
+      <h1 style="font-size:2.1rem;">Admin Command Center</h1>
+      <p class="text-muted" style="margin:0;">Coordinate tailors, resolve scheduling conflicts, manage orders &amp; deliveries, and audit AWS/SNS logs.</p>
+    </div>
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" id="testSnsBtn">Send Test SNS Alert</button>
+      <button class="btn btn-primary btn-sm" id="refreshAdminBtn">&#8635; Refresh All</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:2rem;" data-tabs-root>
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div><div class="kpi-label">Pending Fittings</div><div class="kpi-value" id="aKpiPend">–</div></div><div class="kpi-icon">📅</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">Active Orders</div><div class="kpi-value" id="aKpiOrd">–</div></div><div class="kpi-icon">🧵</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">Open Issues</div><div class="kpi-value" id="aKpiIss">–</div></div><div class="kpi-icon">⚠</div></div>
+      <div class="kpi-card"><div><div class="kpi-label">Est. Revenue</div><div class="kpi-value" id="aKpiRev" style="font-size:1.55rem;">–</div></div><div class="kpi-icon">&#8377;</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="appointments">Appointments</button>
+      <button class="tab-btn" data-tab="orders">Orders</button>
+      <button class="tab-btn" data-tab="deliveries">Deliveries</button>
+      <button class="tab-btn" data-tab="services">Services</button>
+      <button class="tab-btn" data-tab="tailors">Tailors</button>
+      <button class="tab-btn" data-tab="feedback">Issues &amp; Feedback</button>
+      <button class="tab-btn" data-tab="aws">SNS &amp; AWS Logs</button>
+    </div>
+
+    <!-- Overview -->
+    <div class="tab-panel active" id="tab-overview">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:1rem;">Orders by Production Stage</h3>
+          <div id="stageChart"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:0.85rem;">AWS Deployment Status</h3>
+          <div id="awsStatusBox" class="small"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appointments -->
+    <div class="tab-panel" id="tab-appointments">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Customer</th><th>Service</th><th>Date / Slot</th><th>Assign Tailor</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="adminAptBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Orders -->
+    <div class="tab-panel" id="tab-orders">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:0.9rem;">
+        <button class="btn btn-primary btn-sm" id="openNewOrderBtn">+ Create Direct Order</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer &amp; Garment</th><th>Tailor</th><th>Stage</th><th>Due Date</th><th>Payment</th><th>Actions</th></tr></thead>
+          <tbody id="adminOrdBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Deliveries -->
+    <div class="tab-panel" id="tab-deliveries">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:0.9rem;">
+        <button class="btn btn-primary btn-sm" id="openNewDelBtn">+ Schedule Delivery</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Order</th><th>Customer</th><th>Method &amp; Window</th><th>Courier</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="adminDelBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <div class="tab-panel" id="tab-services">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:0.9rem;">
+        <button class="btn btn-primary btn-sm" id="openNewSrvBtn">+ Add Service</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Service Name</th><th>Category</th><th>Price</th><th>Days</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="adminSrvBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tailors -->
+    <div class="tab-panel" id="tab-tailors">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:0.9rem;">
+        <button class="btn btn-primary btn-sm" id="openNewTlrBtn">+ Add Master Tailor</button>
+      </div>
+      <div class="grid-3" id="adminTailorCards"></div>
+    </div>
+
+    <!-- Feedback -->
+    <div class="tab-panel" id="tab-feedback">
+      <div id="adminFbList" style="display:flex;flex-direction:column;gap:0.9rem;"></div>
+    </div>
+
+    <!-- AWS & SNS Logs -->
+    <div class="tab-panel" id="tab-aws">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Event</th><th>Recipient</th><th>Subject</th><th>Channel</th><th>Status</th><th>Message ID</th></tr></thead>
+          <tbody id="adminNtfBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal: Add Service -->
+<div class="modal-backdrop" id="srvModal">
+  <div class="modal">
+    <div class="modal-head"><h3 style="margin:0;">Add Tailoring Service</h3><button class="modal-close" data-close-modal="srvModal">&times;</button></div>
+    <div class="modal-body">
+      <form id="srvForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Service Name *</label><input id="srvName" required placeholder="Three-Piece Tuxedo" /></div>
+          <div class="form-group"><label>Category</label><select id="srvCat"><option>Bespoke</option><option>Formalwear</option><option>Ethnic &amp; Bridal</option><option>Alterations</option><option>Express</option></select></div>
+          <div class="form-group"><label>Base Price (INR) *</label><input type="number" id="srvPrice" required min="1" /></div>
+          <div class="form-group"><label>Turnaround Days *</label><input type="number" id="srvDays" required min="1" value="7" /></div>
+        </div>
+        <div class="form-group"><label>Fabric Options (comma separated)</label><input id="srvFabrics" value="Wool Blend, Cotton, Customer Fabric" /></div>
+        <div class="form-group"><label>Description</label><textarea id="srvDesc" placeholder="Describe stitching details and inclusions..."></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Service</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Tailor -->
+<div class="modal-backdrop" id="tlrModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head"><h3 style="margin:0;">Add Master Tailor</h3><button class="modal-close" data-close-modal="tlrModal">&times;</button></div>
+    <div class="modal-body">
+      <form id="tlrForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name *</label><input id="tlrName" required /></div>
+          <div class="form-group"><label>Email *</label><input type="email" id="tlrEmail" required /></div>
+          <div class="form-group"><label>Phone *</label><input id="tlrPhone" required /></div>
+          <div class="form-group"><label>Experience (yrs)</label><input type="number" id="tlrExp" value="6" min="0" /></div>
+        </div>
+        <div class="form-group"><label>Specialty *</label><input id="tlrSpec" required placeholder="Bespoke Blazers & Coats" /></div>
+        <div class="form-group"><label>Temporary Password *</label><input type="password" id="tlrPass" value="Tailor@123" minlength="6" required /></div>
+        <div class="form-group"><label>Bio</label><textarea id="tlrBio"></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Add Tailor</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create Order -->
+<div class="modal-backdrop" id="ordModal">
+  <div class="modal">
+    <div class="modal-head"><h3 style="margin:0;">Create Tailoring Order</h3><button class="modal-close" data-close-modal="ordModal">&times;</button></div>
+    <div class="modal-body">
+      <form id="ordForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Customer</label><select id="ordCustomer"></select></div>
+          <div class="form-group"><label>Service *</label><select id="ordService" required></select></div>
+          <div class="form-group"><label>Garment Title *</label><input id="ordTitle" required placeholder="Charcoal Two-Piece Suit" /></div>
+          <div class="form-group"><label>Assign Tailor</label><select id="ordTailor"></select></div>
+          <div class="form-group"><label>Priority</label><select id="ordPriority"><option>Standard</option><option>Express</option><option>Urgent</option></select></div>
+          <div class="form-group"><label>Payment Status</label><select id="ordPayment"><option>Unpaid</option><option>Deposit Paid</option><option>Paid</option></select></div>
+          <div class="form-group"><label>Fabric Choice</label><input id="ordFabric" value="Customer Fabric" /></div>
+          <div class="form-group"><label>Est. Delivery Date</label><input type="date" id="ordDue" /></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Order &amp; Notify</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Schedule Delivery -->
+<div class="modal-backdrop" id="delModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head"><h3 style="margin:0;">Schedule Delivery</h3><button class="modal-close" data-close-modal="delModal">&times;</button></div>
+    <div class="modal-body">
+      <form id="delForm">
+        <div class="form-grid">
+          <div class="form-group"><label>Order *</label><select id="delOrder" required></select></div>
+          <div class="form-group"><label>Method</label><select id="delMethod"><option>Home Delivery</option><option>Store Pickup</option></select></div>
+          <div class="form-group"><label>Date *</label><input type="date" id="delDate" required /></div>
+          <div class="form-group"><label>Time Window</label><select id="delWindow">{% for w in delivery_windows %}<option>{{ w }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="form-group"><label>Courier / Staff</label><input id="delCourier" placeholder="Atelier Courier - Suresh" /></div>
+        <div class="form-group"><label>Address</label><input id="delAddr" placeholder="Delivery address if Home Delivery" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Schedule &amp; Send SNS Alert</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Resolve Feedback -->
+<div class="modal-backdrop" id="fbModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head"><h3 style="margin:0;">Respond to Customer Feedback</h3><button class="modal-close" data-close-modal="fbModal">&times;</button></div>
+    <div class="modal-body">
+      <form id="fbResolveForm">
+        <input type="hidden" id="fbrId" />
+        <div class="form-group"><label>Status</label><select id="fbrStatus"><option>In Progress</option><option selected>Resolved</option></select></div>
+        <div class="form-group"><label>Admin Response *</label><textarea id="fbrMsg" required placeholder="Share resolution details or confirmation..."></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Update &amp; Notify Customer</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    let tailors = [], services = [], orders = [], customers = [];
+    const STAGES = {{ order_stages|tojson }};
+
+    async function loadAll() {
+      try {
+        const [summary, aptRes, ordRes, delRes, srvRes, tlrRes, custRes, fbRes, ntfRes] = await Promise.all([
+          TB.api("/api/analytics/summary"),
+          TB.api("/api/appointments"),
+          TB.api("/api/orders"),
+          TB.api("/api/deliveries"),
+          TB.api("/api/services?all=true"),
+          TB.api("/api/tailors"),
+          TB.api("/api/customers"),
+          TB.api("/api/feedback"),
+          TB.api("/api/notifications"),
+        ]);
+
+        tailors = tlrRes.tailors || [];
+        services = srvRes.services || [];
+        orders = ordRes.orders || [];
+        customers = custRes.customers || [];
+
+        document.getElementById("aKpiPend").textContent = summary.pending_appointments;
+        document.getElementById("aKpiOrd").textContent = summary.active_orders;
+        document.getElementById("aKpiIss").textContent = summary.open_issues;
+        document.getElementById("aKpiRev").textContent = TB.currency(summary.estimated_revenue);
+
+        renderOverview(summary);
+        renderAppointments(aptRes.appointments || []);
+        renderOrders(orders);
+        renderDeliveries(delRes.deliveries || []);
+        renderServices(services);
+        renderTailors(tailors);
+        renderFeedback(fbRes.feedback || []);
+        renderNotifications(ntfRes.notifications || []);
+      } catch (err) { TB.toast(err.message, "error"); }
+    }
+
+    function renderOverview(summary) {
+      const breakdown = summary.stage_breakdown || {};
+      const maxVal = Math.max(1, ...Object.values(breakdown));
+      document.getElementById("stageChart").innerHTML = Object.keys(breakdown).length
+        ? Object.entries(breakdown).map(([stage, count]) => `
+            <div class="chart-row">
+              <span>${TB.escape(stage)}</span>
+              <div class="chart-track"><div class="chart-fill" style="width:${Math.round((count / maxVal) * 100)}%"></div></div>
+              <strong style="text-align:right;">${count}</strong>
+            </div>
+          `).join("")
+        : `<p class="small text-muted">No order stage data yet.</p>`;
+
+      const sys = summary.system || {};
+      document.getElementById("awsStatusBox").innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:0.55rem;">
+          <div><strong>Runtime Mode:</strong> <span class="badge ${sys.mode === 'aws' ? 'badge-sage' : 'badge-gold'}">${TB.escape(sys.mode_label)}</span></div>
+          <div><strong>AWS Region:</strong> <span class="mono">${TB.escape(sys.aws_region)}</span></div>
+          <div><strong>Auth Method:</strong> ${TB.escape(sys.auth_method)}</div>
+          <div><strong>SNS Topic:</strong> ${TB.escape(sys.sns_topic_configured_label)}</div>
+          <div><strong>Boto3 SDK:</strong> ${sys.boto3_available ? "Installed" : "Missing"}</div>
+          <div><strong>DynamoDB Tables:</strong> ${Object.keys(sys.dynamodb_tables || {}).length} configured</div>
+          <div class="alert alert-info" style="margin:0.4rem 0 0;font-size:0.8rem;">${TB.escape(sys.mode_reason)}</div>
+        </div>
+      `;
+    }
+
+    function tailorOptions(selectedId) {
+      return `<option value="">Unassigned</option>` + tailors.map((t) =>
+        `<option value="${TB.escape(t.user_id)}" ${t.user_id === selectedId ? "selected" : ""}>${TB.escape(t.full_name)}</option>`
+      ).join("");
+    }
+
+    function renderAppointments(apts) {
+      document.getElementById("adminAptBody").innerHTML = apts.map((a) => `
+        <tr>
+          <td class="mono">${TB.escape(a.appointment_id)}</td>
+          <td><strong>${TB.escape(a.customer_name)}</strong><br/><span class="small text-muted">${TB.escape(a.customer_email)}</span></td>
+          <td>${TB.escape(a.service_name)}<br/><span class="small text-muted">${TB.escape(a.appointment_type)}</span></td>
+          <td>${TB.escape(a.appointment_date)}<br/><span class="small text-muted">${TB.escape(a.time_slot)}</span></td>
+          <td>
+            <select style="min-width:150px;padding:0.35rem 0.5rem;font-size:0.82rem;" onchange="assignAptTailor('${TB.escape(a.appointment_id)}', this.value)">
+              ${tailorOptions(a.tailor_id)}
+            </select>
+          </td>
+          <td><span class="badge ${TB.badgeClass(a.status)}">${TB.escape(a.status)}</span></td>
+          <td style="white-space:nowrap;">
+            ${!a.linked_order_id && a.status !== "Cancelled" ? `<button class="btn btn-gold btn-sm" onclick="adminConvertOrder('${TB.escape(a.appointment_id)}')">To Order</button>` : `<span class="small mono">${TB.escape(a.linked_order_id || "")}</span>`}
+            ${a.status === "Pending" ? `<button class="btn btn-success btn-sm" onclick="setAptStatus('${TB.escape(a.appointment_id)}','Confirmed')">Confirm</button>` : ""}
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="text-center text-muted">No appointments.</td></tr>`;
+    }
+
+    function renderOrders(list) {
+      document.getElementById("adminOrdBody").innerHTML = list.map((o) => `
+        <tr>
+          <td class="mono">${TB.escape(o.order_id)}<br/><span class="badge ${TB.badgeClass(o.priority)}">${TB.escape(o.priority)}</span></td>
+          <td><strong>${TB.escape(o.garment_title)}</strong><br/><span class="small text-muted">${TB.escape(o.customer_name)} &middot; ${TB.currency(o.total_price)}</span></td>
+          <td>
+            <select style="min-width:140px;padding:0.35rem 0.5rem;font-size:0.82rem;" onchange="updateOrderField('${TB.escape(o.order_id)}', {tailor_id: this.value})">
+              ${tailorOptions(o.tailor_id)}
+            </select>
+          </td>
+          <td>
+            <select style="min-width:150px;padding:0.35rem 0.5rem;font-size:0.82rem;" onchange="updateOrderField('${TB.escape(o.order_id)}', {stage: this.value})">
+              ${STAGES.map((st) => `<option value="${TB.escape(st)}" ${st === o.stage ? "selected" : ""}>${TB.escape(st)}</option>`).join("")}
+            </select>
+          </td>
+          <td class="small">${TB.escape(o.estimated_delivery_date)}</td>
+          <td>
+            <select style="min-width:115px;padding:0.35rem 0.5rem;font-size:0.82rem;" onchange="updateOrderField('${TB.escape(o.order_id)}', {payment_status: this.value})">
+              ${["Unpaid","Deposit Paid","Paid"].map((ps) => `<option ${ps === o.payment_status ? "selected" : ""}>${ps}</option>`).join("")}
+            </select>
+          </td>
+          <td><a class="btn btn-outline btn-sm" href="/track?id=${encodeURIComponent(o.order_id)}">View</a></td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="text-center text-muted">No orders.</td></tr>`;
+    }
+
+    function renderDeliveries(list) {
+      document.getElementById("adminDelBody").innerHTML = list.map((d) => `
+        <tr>
+          <td class="mono">${TB.escape(d.delivery_id)}</td>
+          <td class="mono">${TB.escape(d.order_id)}</td>
+          <td><strong>${TB.escape(d.customer_name)}</strong><br/><span class="small text-muted">${TB.escape(d.customer_phone)}</span></td>
+          <td>${TB.escape(d.method)}<br/><span class="small text-muted">${TB.escape(d.scheduled_date)} &middot; ${TB.escape(d.time_window)}</span></td>
+          <td class="small">${TB.escape(d.courier_name)}</td>
+          <td><span class="badge ${TB.badgeClass(d.status)}">${TB.escape(d.status)}</span></td>
+          <td>
+            <select style="min-width:135px;padding:0.35rem 0.5rem;font-size:0.82rem;" onchange="updateDeliveryStatus('${TB.escape(d.delivery_id)}', this.value)">
+              ${["Scheduled","Ready for Pickup","Dispatched","Delivered","Rescheduled","Cancelled"].map((s) => `<option ${s === d.status ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="text-center text-muted">No deliveries scheduled.</td></tr>`;
+    }
+
+    function renderServices(list) {
+      document.getElementById("adminSrvBody").innerHTML = list.map((s) => `
+        <tr>
+          <td class="mono">${TB.escape(s.service_id)}</td>
+          <td><strong>${TB.escape(s.name)}</strong></td>
+          <td><span class="badge badge-neutral">${TB.escape(s.category)}</span></td>
+          <td>${TB.currency(s.base_price)}</td>
+          <td>${s.duration_days} d</td>
+          <td><span class="badge ${s.active ? 'badge-sage' : 'badge-terra'}">${s.active ? 'Active' : 'Hidden'}</span></td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="toggleService('${TB.escape(s.service_id)}', ${!s.active})">${s.active ? 'Hide' : 'Enable'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteService('${TB.escape(s.service_id)}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderTailors(list) {
+      document.getElementById("adminTailorCards").innerHTML = list.map((t) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.75rem;">
+            <div class="avatar">${TB.escape(t.full_name[0])}</div>
+            <div><h3 style="margin:0;font-size:1.1rem;">${TB.escape(t.full_name)}</h3><div class="small text-gold">${TB.escape(t.specialty)}</div></div>
+          </div>
+          <div class="small text-muted" style="margin-bottom:0.75rem;">${TB.escape(t.email)} &middot; ${TB.escape(t.phone)}</div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:0.65rem;">
+            <span class="small">Active Orders: <strong>${t.active_orders_count || 0}</strong></span>
+            <span class="small">Upcoming Fits: <strong>${t.upcoming_appointments_count || 0}</strong></span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderFeedback(list) {
+      document.getElementById("adminFbList").innerHTML = list.map((f) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start;">
+            <div>
+              <span class="mono small text-gold">${TB.escape(f.feedback_id)}</span>
+              <span class="badge badge-neutral">${TB.escape(f.type)}</span>
+              <h3 style="margin:0.2rem 0;">${TB.escape(f.subject)}</h3>
+              <div class="small text-muted">From <strong>${TB.escape(f.customer_name)}</strong> ${f.order_id ? `· Order ${TB.escape(f.order_id)}` : ""}</div>
+            </div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+              <span class="badge ${TB.badgeClass(f.status)}">${TB.escape(f.status)}</span>
+              <button class="btn btn-primary btn-sm" onclick="openFbResolve('${TB.escape(f.feedback_id)}')">Respond</button>
+            </div>
+          </div>
+          <p class="small" style="margin:0.65rem 0;">${TB.escape(f.message)}</p>
+          ${f.admin_response ? `<div class="alert alert-success" style="margin:0;font-size:0.82rem;"><strong>Response (${TB.escape(f.resolved_by)}):</strong>&nbsp;${TB.escape(f.admin_response)}</div>` : ""}
+        </div>
+      `).join("") || `<div class="empty-state">No feedback records found.</div>`;
+    }
+
+    function renderNotifications(list) {
+      document.getElementById("adminNtfBody").innerHTML = list.map((n) => `
+        <tr>
+          <td class="small">${TB.formatDateTime(n.created_at)}</td>
+          <td><span class="badge badge-slate">${TB.escape(n.event_type)}</span></td>
+          <td class="small">${TB.escape(n.recipient_name)}<br/><span class="text-muted">${TB.escape(n.recipient_contact)}</span></td>
+          <td class="small"><strong>${TB.escape(n.subject)}</strong></td>
+          <td class="small mono">${TB.escape(n.channel)}</td>
+          <td><span class="badge ${TB.badgeClass(n.delivery_status)}">${TB.escape(n.delivery_status)}</span></td>
+          <td class="small mono">${TB.escape(n.sns_message_id)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="text-center text-muted">No notifications logged.</td></tr>`;
+    }
+
+    // Actions
+    window.assignAptTailor = async (id, tailorId) => {
+      try {
+        await TB.api(`/api/appointments/${id}`, { method: "PATCH", body: { tailor_id: tailorId } });
+        TB.toast("Tailor assignment updated & SNS alert sent.", "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); loadAll(); }
+    };
+    window.setAptStatus = async (id, status) => {
+      try {
+        await TB.api(`/api/appointments/${id}`, { method: "PATCH", body: { status } });
+        TB.toast(`Appointment ${id} marked ${status}.`, "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    };
+    window.adminConvertOrder = async (id) => {
+      try {
+        const res = await TB.api(`/api/appointments/${id}/convert-order`, { method: "POST", body: {} });
+        TB.toast(res.message, "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    };
+    window.updateOrderField = async (oid, body) => {
+      try {
+        await TB.api(`/api/orders/${oid}`, { method: "PATCH", body });
+        TB.toast(`Order ${oid} updated.`, "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    };
+    window.updateDeliveryStatus = async (did, status) => {
+      try {
+        await TB.api(`/api/deliveries/${did}`, { method: "PATCH", body: { status } });
+        TB.toast(`Delivery ${did} set to ${status}. SNS alert sent.`, "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    };
+    window.toggleService = async (sid, active) => {
+      try {
+        await TB.api(`/api/services/${sid}`, { method: "PATCH", body: { active } });
+        TB.toast("Service visibility updated.", "success");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    };
+    window.deleteService = async (sid) => {
+      if (!confirm(`Delete service ${sid}?`)) return;
+      try {
+        await TB.api(`/api/services/${sid}`, { method: "DELETE" });
+        TB.toast("Service deleted.", "success");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    };
+    window.openFbResolve = (id) => {
+      document.getElementById("fbrId").value = id;
+      document.getElementById("fbrMsg").value = "";
+      TB.openModal("fbModal");
+    };
+
+    // Modals & Forms
+    document.getElementById("openNewSrvBtn").addEventListener("click", () => TB.openModal("srvModal"));
+    document.getElementById("srvForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await TB.api("/api/services", {
+          method: "POST",
+          body: {
+            name: document.getElementById("srvName").value.trim(),
+            category: document.getElementById("srvCat").value,
+            base_price: document.getElementById("srvPrice").value,
+            duration_days: document.getElementById("srvDays").value,
+            fabric_options: document.getElementById("srvFabrics").value,
+            description: document.getElementById("srvDesc").value.trim(),
+          },
+        });
+        TB.closeModal("srvModal");
+        e.target.reset();
+        TB.toast("Service added!", "success");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    });
+
+    document.getElementById("openNewTlrBtn").addEventListener("click", () => TB.openModal("tlrModal"));
+    document.getElementById("tlrForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await TB.api("/api/tailors", {
+          method: "POST",
+          body: {
+            full_name: document.getElementById("tlrName").value.trim(),
+            email: document.getElementById("tlrEmail").value.trim(),
+            phone: document.getElementById("tlrPhone").value.trim(),
+            experience_years: document.getElementById("tlrExp").value,
+            specialty: document.getElementById("tlrSpec").value.trim(),
+            password: document.getElementById("tlrPass").value,
+            bio: document.getElementById("tlrBio").value.trim(),
+          },
+        });
+        TB.closeModal("tlrModal");
+        e.target.reset();
+        TB.toast("Master tailor added to roster!", "success");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    });
+
+    document.getElementById("openNewOrderBtn").addEventListener("click", () => {
+      document.getElementById("ordCustomer").innerHTML = customers.map((c) => `<option value="${TB.escape(c.user_id)}">${TB.escape(c.full_name)} (${TB.escape(c.email)})</option>`).join("");
+      document.getElementById("ordService").innerHTML = services.filter((s) => s.active).map((s) => `<option value="${TB.escape(s.service_id)}">${TB.escape(s.name)} (${TB.currency(s.base_price)})</option>`).join("");
+      document.getElementById("ordTailor").innerHTML = tailorOptions("");
+      TB.openModal("ordModal");
+    });
+    document.getElementById("ordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await TB.api("/api/orders", {
+          method: "POST",
+          body: {
+            customer_id: document.getElementById("ordCustomer").value,
+            service_id: document.getElementById("ordService").value,
+            garment_title: document.getElementById("ordTitle").value.trim(),
+            tailor_id: document.getElementById("ordTailor").value,
+            priority: document.getElementById("ordPriority").value,
+            payment_status: document.getElementById("ordPayment").value,
+            fabric_choice: document.getElementById("ordFabric").value.trim(),
+            estimated_delivery_date: document.getElementById("ordDue").value,
+          },
+        });
+        TB.closeModal("ordModal");
+        e.target.reset();
+        TB.toast("Order created & customer notified!", "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    });
+
+    document.getElementById("openNewDelBtn").addEventListener("click", () => {
+      document.getElementById("delOrder").innerHTML = orders.map((o) => `<option value="${TB.escape(o.order_id)}">${TB.escape(o.order_id)} — ${TB.escape(o.customer_name)}</option>`).join("");
+      TB.openModal("delModal");
+    });
+    document.getElementById("delForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await TB.api("/api/deliveries", {
+          method: "POST",
+          body: {
+            order_id: document.getElementById("delOrder").value,
+            method: document.getElementById("delMethod").value,
+            scheduled_date: document.getElementById("delDate").value,
+            time_window: document.getElementById("delWindow").value,
+            courier_name: document.getElementById("delCourier").value.trim(),
+            address: document.getElementById("delAddr").value.trim(),
+          },
+        });
+        TB.closeModal("delModal");
+        e.target.reset();
+        TB.toast("Delivery scheduled & SNS alert sent!", "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    });
+
+    document.getElementById("fbResolveForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("fbrId").value;
+      try {
+        await TB.api(`/api/feedback/${id}/resolve`, {
+          method: "POST",
+          body: {
+            status: document.getElementById("fbrStatus").value,
+            admin_response: document.getElementById("fbrMsg").value.trim(),
+          },
+        });
+        TB.closeModal("fbModal");
+        TB.toast("Feedback updated & customer notified!", "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    });
+
+    document.getElementById("testSnsBtn").addEventListener("click", async () => {
+      try {
+        const res = await TB.api("/api/notifications/test", { method: "POST", body: {} });
+        TB.toast(`Test SNS alert logged (${res.notification.sns_message_id})`, "sns");
+        loadAll();
+      } catch (err) { TB.toast(err.message, "error"); }
+    });
+
+    document.getElementById("refreshAdminBtn").addEventListener("click", loadAll);
+    loadAll();
+  })();
+</script>
+{% endblock %}

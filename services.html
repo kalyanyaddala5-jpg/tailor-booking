@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Tailoring Services — TailorBooking{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container page-header-row">
+    <div>
+      <div class="eyebrow">Service Catalog</div>
+      <h1 style="font-size:2.3rem;">Bespoke Tailoring &amp; Alterations</h1>
+      <p class="text-muted" style="margin:0;">Browse our full atelier menu, compare turnaround times, and reserve your fitting slot online.</p>
+    </div>
+    <a href="{{ url_for('book_page') }}" class="btn btn-primary">Book Custom Fitting</a>
+  </div>
+</section>
+
+<section class="section" style="padding-top:2.25rem;">
+  <div class="container">
+    <div class="filter-bar">
+      <div class="pill-group" id="categoryFilters">
+        <button class="pill active" data-category="all">All Services</button>
+        {% for cat in categories %}
+          <button class="pill" data-category="{{ cat }}">{{ cat }}</button>
+        {% endfor %}
+      </div>
+      <div style="min-width:250px;flex:1;max-width:340px;">
+        <input type="search" id="serviceSearch" placeholder="Search suits, shirts, bridal, alterations..." />
+      </div>
+    </div>
+
+    <div class="grid-3" id="servicesGrid">
+      {% for service in services %}
+      <article class="card service-card card-hover" data-cat="{{ service.category }}">
+        <div class="service-img">
+          <img src="{{ service.image }}" alt="{{ service.name }}" loading="lazy" />
+          <span class="service-cat">{{ service.category }}</span>
+        </div>
+        <div class="service-body">
+          <h3>{{ service.name }}</h3>
+          <p class="small text-muted">{{ service.description }}</p>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+            {% for fabric in service.fabric_options[:3] %}
+              <span class="badge badge-neutral">{{ fabric }}</span>
+            {% endfor %}
+          </div>
+          <div class="service-meta">
+            <div>
+              <div class="price-tag">&#8377;{{ "{:,.0f}".format(service.base_price) }}</div>
+              <div class="small text-muted">{{ service.duration_days }} days &middot; {{ service.appointment_minutes }} min fit</div>
+            </div>
+            <a href="{{ url_for('book_page', service_id=service.service_id) }}" class="btn btn-primary btn-sm">Book Service</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div id="servicesEmpty" class="empty-state" style="display:none;margin-top:1.5rem;">
+      No tailoring services matched your filter. Try clearing the search term.
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const grid = document.getElementById("servicesGrid");
+    const empty = document.getElementById("servicesEmpty");
+    const search = document.getElementById("serviceSearch");
+    const pills = document.querySelectorAll("#categoryFilters .pill");
+    let activeCat = "all";
+
+    async function loadServices() {
+      const params = new URLSearchParams();
+      if (activeCat !== "all") params.set("category", activeCat);
+      if (search.value.trim()) params.set("q", search.value.trim());
+      try {
+        const res = await TB.api(`/api/services?${params.toString()}`);
+        const list = res.services || [];
+        if (!list.length) {
+          grid.innerHTML = "";
+          empty.style.display = "block";
+          return;
+        }
+        empty.style.display = "none";
+        grid.innerHTML = list.map((s) => `
+          <article class="card service-card card-hover">
+            <div class="service-img">
+              <img src="${TB.escape(s.image)}" alt="${TB.escape(s.name)}" loading="lazy" />
+              <span class="service-cat">${TB.escape(s.category)}</span>
+            </div>
+            <div class="service-body">
+              <h3>${TB.escape(s.name)}</h3>
+              <p class="small text-muted">${TB.escape(s.description)}</p>
+              <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+                ${(s.fabric_options || []).slice(0, 3).map((f) => `<span class="badge badge-neutral">${TB.escape(f)}</span>`).join("")}
+              </div>
+              <div class="service-meta">
+                <div>
+                  <div class="price-tag">${TB.currency(s.base_price)}</div>
+                  <div class="small text-muted">${s.duration_days} days &middot; ${s.appointment_minutes} min fit</div>
+                </div>
+                <a href="/book?service_id=${encodeURIComponent(s.service_id)}" class="btn btn-primary btn-sm">Book Service</a>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      } catch (err) {
+        TB.toast(err.message, "error");
+      }
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        pills.forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeCat = pill.dataset.category;
+        loadServices();
+      });
+    });
+
+    let timer;
+    search.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(loadServices, 220);
+    });
+  })();
+</script>
+{% endblock %}

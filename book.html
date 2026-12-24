@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment — TailorBooking{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <div class="eyebrow">Online Scheduling</div>
+    <h1 style="font-size:2.3rem;">Book Your Fitting Appointment</h1>
+    <p class="text-muted" style="margin:0;">Live conflict detection prevents double-bookings. Instant SNS confirmation is sent after scheduling.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:2.25rem;">
+  <div class="container">
+    <div id="bookingConfirmation" class="card" style="display:none;max-width:740px;margin:0 auto;border-color:var(--sage);">
+      <div class="alert alert-success" style="margin-bottom:1.25rem;">
+        <div>
+          <strong>Appointment Confirmed!</strong> Your slot has been reserved and a confirmation notification was triggered.
+        </div>
+      </div>
+      <div id="confirmationBody"></div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+        <a id="trackBookedLink" href="{{ url_for('track_page') }}" class="btn btn-primary">Track This Appointment</a>
+        {% if current_user %}
+          <a href="{{ url_for('dashboard_redirect') }}" class="btn btn-outline">Go to My Dashboard</a>
+        {% endif %}
+        <button type="button" class="btn btn-ghost" onclick="window.location.reload()">Book Another</button>
+      </div>
+    </div>
+
+    <form id="bookingForm" style="display:grid;grid-template-columns:1.35fr 0.65fr;gap:1.75rem;align-items:start;">
+      <div class="card">
+        <h3 style="margin-bottom:1.1rem;">1. Service &amp; Fitting Details</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="serviceId">Tailoring Service *</label>
+            <select id="serviceId" required>
+              <option value="">Select a service...</option>
+              {% for s in services %}
+                <option value="{{ s.service_id }}"
+                  data-price="{{ s.base_price }}"
+                  data-days="{{ s.duration_days }}"
+                  data-name="{{ s.name }}"
+                  {% if s.service_id == selected_service_id %}selected{% endif %}>
+                  {{ s.name }} (&#8377;{{ "{:,.0f}".format(s.base_price) }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="appointmentType">Appointment Type *</label>
+            <select id="appointmentType" required>
+              {% for t in appointment_types %}
+                <option value="{{ t }}">{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tailorId">Preferred Tailor (Optional)</label>
+            <select id="tailorId">
+              <option value="">Auto-assign / Any Available Master Tailor</option>
+              {% for t in tailors %}
+                <option value="{{ t.user_id }}" data-name="{{ t.full_name }}">{{ t.full_name }} — {{ t.specialty }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="appointmentDate">Preferred Date *</label>
+            <input type="date" id="appointmentDate" min="{{ min_date }}" value="{{ default_date }}" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Select Available Time Slot *</label>
+          <div id="slotGrid" class="slot-grid">
+            <span class="small text-muted">Loading available slots...</span>
+          </div>
+          <input type="hidden" id="selectedSlot" required />
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0;" />
+        <h3 style="margin-bottom:1rem;">2. Contact &amp; Delivery Preference</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="customerName">Full Name *</label>
+            <input type="text" id="customerName" value="{{ current_user.full_name if current_user else '' }}" required placeholder="Enter full name" />
+          </div>
+          <div class="form-group">
+            <label for="customerPhone">Phone Number *</label>
+            <input type="tel" id="customerPhone" value="{{ current_user.phone if current_user else '' }}" required placeholder="+91 98XXX XXXXX" />
+          </div>
+          <div class="form-group">
+            <label for="customerEmail">Email Address (for Confirmation) *</label>
+            <input type="email" id="customerEmail" value="{{ current_user.email if current_user else '' }}" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="deliveryPref">Preferred Delivery Method</label>
+            <select id="deliveryPref">
+              <option value="Store Pickup">Store Pickup (Atelier)</option>
+              <option value="Home Delivery">Home Delivery</option>
+            </select>
+          </div>
+          <div class="form-group full" id="addressGroup" style="display:none;">
+            <label for="deliveryAddress">Delivery Address *</label>
+            <input type="text" id="deliveryAddress" value="{{ current_user.address if current_user else '' }}" placeholder="Street, area, city, pincode" />
+          </div>
+          <div class="form-group full">
+            <label for="bookingNotes">Fabric / Style Notes</label>
+            <textarea id="bookingNotes" placeholder="Share fabric preferences, fitting ease, occasion date, or alteration details..."></textarea>
+          </div>
+        </div>
+
+        <details style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:0.9rem 1.1rem;margin-top:0.5rem;">
+          <summary style="cursor:pointer;font-weight:600;color:var(--navy);font-size:0.9rem;">
+            + Optional: Submit Initial Measurements Now
+          </summary>
+          <p class="small text-muted" style="margin:0.55rem 0 0.85rem;">Our tailor will double-check these during your fitting. Leave blank if you prefer in-studio measuring.</p>
+          <div class="form-grid-3">
+            <div class="form-group"><label for="m_unit">Unit</label><select id="m_unit"><option value="in">Inches (in)</option><option value="cm">Centimeters (cm)</option></select></div>
+            <div class="form-group"><label for="m_chest">Chest</label><input type="number" step="0.1" id="m_chest" placeholder="e.g. 38.5" /></div>
+            <div class="form-group"><label for="m_waist">Waist</label><input type="number" step="0.1" id="m_waist" placeholder="e.g. 32" /></div>
+            <div class="form-group"><label for="m_hips">Hips</label><input type="number" step="0.1" id="m_hips" placeholder="e.g. 39" /></div>
+            <div class="form-group"><label for="m_shoulder">Shoulder</label><input type="number" step="0.1" id="m_shoulder" placeholder="e.g. 17.5" /></div>
+            <div class="form-group"><label for="m_sleeve_length">Sleeve</label><input type="number" step="0.1" id="m_sleeve_length" placeholder="e.g. 24.5" /></div>
+          </div>
+        </details>
+      </div>
+
+      <aside class="card" style="position:sticky;top:94px;">
+        <h3 style="margin-bottom:0.85rem;">Booking Summary</h3>
+        <div id="summaryContent" class="small text-muted">Select a service and time slot to review your reservation details.</div>
+        <div class="alert alert-warning" style="margin:1.1rem 0;font-size:0.8rem;">
+          <span>{% if app_status.mode == 'aws' %}Live Amazon SNS confirmation will be sent upon booking.{% else %}Local Demo Mode: SNS confirmation will be simulated and logged in your notification inbox.{% endif %}</span>
+        </div>
+        <button type="submit" id="submitBookingBtn" class="btn btn-primary btn-lg" style="width:100%;">Confirm Appointment</button>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const serviceSel = document.getElementById("serviceId");
+    const typeSel = document.getElementById("appointmentType");
+    const tailorSel = document.getElementById("tailorId");
+    const dateInput = document.getElementById("appointmentDate");
+    const slotGrid = document.getElementById("slotGrid");
+    const slotHidden = document.getElementById("selectedSlot");
+    const deliveryPref = document.getElementById("deliveryPref");
+    const addressGroup = document.getElementById("addressGroup");
+    const summaryContent = document.getElementById("summaryContent");
+    const form = document.getElementById("bookingForm");
+    const submitBtn = document.getElementById("submitBookingBtn");
+
+    function updateSummary() {
+      const opt = serviceSel.selectedOptions[0];
+      const srvName = opt && opt.value ? opt.dataset.name : "Not selected";
+      const price = opt && opt.value ? TB.currency(opt.dataset.price) : "—";
+      const days = opt && opt.value ? `${opt.dataset.days} days` : "—";
+      const tailorName = tailorSel.value ? tailorSel.selectedOptions[0].dataset.name : "Auto-assigned by Admin";
+      summaryContent.innerHTML = `
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);"><span>Service</span><strong style="color:var(--navy);text-align:right;">${TB.escape(srvName)}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);"><span>Type</span><strong>${TB.escape(typeSel.value)}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);"><span>Date</span><strong>${TB.escape(dateInput.value || "—")}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);"><span>Time Slot</span><strong>${TB.escape(slotHidden.value || "Choose a slot")}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);"><span>Tailor</span><strong>${TB.escape(tailorName)}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);"><span>Est. Turnaround</span><strong>${TB.escape(days)}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:0.65rem 0 0;font-size:1rem;"><span>Starting Estimate</span><strong class="price-tag">${price}</strong></div>
+      `;
+    }
+
+    async function loadSlots() {
+      const targetDate = dateInput.value;
+      if (!targetDate) return;
+      slotGrid.innerHTML = `<span class="small text-muted">Checking studio calendar...</span>`;
+      slotHidden.value = "";
+      try {
+        const res = await TB.api(`/api/slots?date=${encodeURIComponent(targetDate)}&tailor_id=${encodeURIComponent(tailorSel.value)}`);
+        slotGrid.innerHTML = res.slots.map((s) => `
+          <button type="button" class="slot-btn" data-slot="${TB.escape(s.time_slot)}" ${s.available ? "" : `disabled title="${TB.escape(s.reason)}"`}>
+            ${TB.escape(s.time_slot)}
+          </button>
+        `).join("");
+        slotGrid.querySelectorAll(".slot-btn:not(:disabled)").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            slotGrid.querySelectorAll(".slot-btn").forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            slotHidden.value = btn.dataset.slot;
+            updateSummary();
+          });
+        });
+        updateSummary();
+      } catch (err) {
+        slotGrid.innerHTML = `<span class="small" style="color:var(--terra);">${TB.escape(err.message)}</span>`;
+      }
+    }
+
+    deliveryPref.addEventListener("change", () => {
+      addressGroup.style.display = deliveryPref.value === "Home Delivery" ? "flex" : "none";
+      document.getElementById("deliveryAddress").required = deliveryPref.value === "Home Delivery";
+    });
+
+    [serviceSel, typeSel].forEach((el) => el.addEventListener("change", updateSummary));
+    [dateInput, tailorSel].forEach((el) => el.addEventListener("change", loadSlots));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!slotHidden.value) {
+        TB.toast("Please choose an available time slot.", "error");
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Reserving Slot...";
+      try {
+        const payload = {
+          service_id: serviceSel.value,
+          appointment_type: typeSel.value,
+          tailor_id: tailorSel.value,
+          appointment_date: dateInput.value,
+          time_slot: slotHidden.value,
+          customer_name: document.getElementById("customerName").value.trim(),
+          customer_phone: document.getElementById("customerPhone").value.trim(),
+          customer_email: document.getElementById("customerEmail").value.trim(),
+          delivery_preference: deliveryPref.value,
+          delivery_address: document.getElementById("deliveryAddress").value.trim(),
+          notes: document.getElementById("bookingNotes").value.trim(),
+          measurement_unit: document.getElementById("m_unit").value,
+          measurements: {
+            chest: document.getElementById("m_chest").value,
+            waist: document.getElementById("m_waist").value,
+            hips: document.getElementById("m_hips").value,
+            shoulder: document.getElementById("m_shoulder").value,
+            sleeve_length: document.getElementById("m_sleeve_length").value,
+          },
+        };
+        const res = await TB.api("/api/appointments", { method: "POST", body: payload });
+        const apt = res.appointment;
+        const ntf = res.notification;
+        form.style.display = "none";
+        document.getElementById("bookingConfirmation").style.display = "block";
+        document.getElementById("trackBookedLink").href = `/track?id=${encodeURIComponent(apt.appointment_id)}`;
+        document.getElementById("confirmationBody").innerHTML = `
+          <h2 style="margin-bottom:0.35rem;">${TB.escape(apt.appointment_id)}</h2>
+          <p class="text-muted">${TB.escape(apt.service_name)} &middot; ${TB.escape(apt.appointment_type)}</p>
+          <div class="grid-2" style="gap:0.75rem;margin:1rem 0;">
+            <div style="background:var(--surface-alt);padding:0.85rem;border-radius:10px;"><span class="small text-muted">Date &amp; Slot</span><br/><strong>${TB.escape(apt.appointment_date)} at ${TB.escape(apt.time_slot)}</strong></div>
+            <div style="background:var(--surface-alt);padding:0.85rem;border-radius:10px;"><span class="small text-muted">Tailor &amp; Status</span><br/><strong>${TB.escape(apt.tailor_name)}</strong> <span class="badge ${TB.badgeClass(apt.status)}">${TB.escape(apt.status)}</span></div>
+          </div>
+          ${ntf ? `
+            <div style="background:var(--gold-soft);border:1px solid rgba(181,137,61,0.3);border-radius:10px;padding:0.9rem;">
+              <div class="small" style="font-weight:700;color:var(--gold-dark);margin-bottom:0.25rem;">SNS Notification (${TB.escape(ntf.delivery_status)}) &middot; ${TB.escape(ntf.sns_message_id)}</div>
+              <div class="small">${TB.escape(ntf.message)}</div>
+            </div>
+          ` : ""}
+        `;
+        TB.toast(`Booked ${apt.appointment_id}! Confirmation sent.`, "sns");
+      } catch (err) {
+        TB.toast(err.message, "error");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Confirm Appointment";
+      }
+    });
+
+    loadSlots();
+  })();
+</script>
+<style>
+  @media (max-width: 900px) {
+    #bookingForm { grid-template-columns: 1fr !important; }
+  }
+</style>
+{% endblock %}

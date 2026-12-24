@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Track Order or Appointment — TailorBooking{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <div class="eyebrow">Live Progress Lookup</div>
+    <h1 style="font-size:2.3rem;">Track Your Order or Appointment</h1>
+    <p class="text-muted" style="margin:0;">Enter your Order ID (e.g., <span class="mono">ORD-1001</span>) or Appointment ID (e.g., <span class="mono">APT-2001</span>) for real-time progress.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:2.25rem;">
+  <div class="container" style="max-width:860px;">
+    {% if not_found_message %}
+      <div class="alert alert-warning">{{ not_found_message }}</div>
+    {% endif %}
+
+    <div class="card" style="margin-bottom:1.5rem;">
+      <form id="trackForm" style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <input type="text" id="trackInput" value="{{ query_id or '' }}" placeholder="Enter ORD-1001, ORD-1002, ORD-1003, or APT-2001..." style="flex:1;min-width:220px;" required />
+        <button type="submit" class="btn btn-primary">Track Status</button>
+      </form>
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.8rem;" class="small text-muted">
+        <span>Try demo IDs:</span>
+        <button type="button" class="pill" data-try="ORD-1001">ORD-1001</button>
+        <button type="button" class="pill" data-try="ORD-1002">ORD-1002</button>
+        <button type="button" class="pill" data-try="ORD-1003">ORD-1003</button>
+        <button type="button" class="pill" data-try="APT-2001">APT-2001</button>
+      </div>
+    </div>
+
+    <div id="trackResult"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const form = document.getElementById("trackForm");
+    const input = document.getElementById("trackInput");
+    const result = document.getElementById("trackResult");
+
+    async function lookup(code) {
+      const cleaned = (code || "").trim().toUpperCase();
+      if (!cleaned) return;
+      result.innerHTML = `<div class="card text-center text-muted">Looking up ${TB.escape(cleaned)}...</div>`;
+      try {
+        const res = await TB.api(`/api/track/${encodeURIComponent(cleaned)}`);
+        if (res.type === "order") {
+          const o = res.record;
+          const del = (res.deliveries || [])[0];
+          result.innerHTML = `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+                <div>
+                  <span class="mono text-gold" style="font-weight:700;">${TB.escape(o.order_id)}</span>
+                  <h2 style="margin:0.2rem 0 0.25rem;">${TB.escape(o.garment_title)}</h2>
+                  <div class="small text-muted">${TB.escape(o.service_name)} &middot; Assigned Tailor: <strong>${TB.escape(o.tailor_name)}</strong></div>
+                </div>
+                <div style="text-align:right;">
+                  <span class="badge ${TB.badgeClass(o.stage)}" style="font-size:0.84rem;padding:0.35rem 0.85rem;">${TB.escape(o.stage)}</span>
+                  <div class="small text-muted" style="margin-top:0.35rem;">Est. Delivery: <strong>${TB.escape(o.estimated_delivery_date)}</strong></div>
+                </div>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:1.1rem 0;" />
+              ${TB.renderStepper(o.stage)}
+              ${del ? `
+                <div class="alert alert-info" style="margin-top:1rem;">
+                  <div><strong>Delivery (${TB.escape(del.method)}):</strong> ${TB.escape(del.scheduled_date)} &middot; ${TB.escape(del.time_window)} &middot; Status: <strong>${TB.escape(del.status)}</strong></div>
+                </div>
+              ` : ""}
+              <h4 style="margin:1.15rem 0 0.65rem;">Stage Timeline</h4>
+              <div style="display:flex;flex-direction:column;gap:0.55rem;">
+                ${(o.stage_history || []).slice().reverse().map((h) => `
+                  <div style="padding:0.7rem 0.9rem;background:var(--surface-alt);border-radius:10px;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+                    <div><strong>${TB.escape(h.stage)}</strong><div class="small text-muted">${TB.escape(h.note)} — ${TB.escape(h.updated_by)}</div></div>
+                    <div class="small text-muted">${TB.formatDateTime(h.timestamp)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        } else {
+          const a = res.record;
+          result.innerHTML = `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+                <div>
+                  <span class="mono text-gold" style="font-weight:700;">${TB.escape(a.appointment_id)}</span>
+                  <h2 style="margin:0.2rem 0;">${TB.escape(a.service_name)}</h2>
+                  <div class="small text-muted">${TB.escape(a.appointment_type)}</div>
+                </div>
+                <span class="badge ${TB.badgeClass(a.status)}" style="font-size:0.86rem;padding:0.35rem 0.9rem;">${TB.escape(a.status)}</span>
+              </div>
+              <div class="grid-3" style="margin-top:1.25rem;gap:0.85rem;">
+                <div style="background:var(--surface-alt);padding:0.9rem;border-radius:10px;"><span class="small text-muted">Date</span><br/><strong>${TB.escape(a.appointment_date)}</strong></div>
+                <div style="background:var(--surface-alt);padding:0.9rem;border-radius:10px;"><span class="small text-muted">Time Slot</span><br/><strong>${TB.escape(a.time_slot)}</strong></div>
+                <div style="background:var(--surface-alt);padding:0.9rem;border-radius:10px;"><span class="small text-muted">Assigned Tailor</span><br/><strong>${TB.escape(a.tailor_name)}</strong></div>
+              </div>
+              ${a.linked_order_id ? `<div style="margin-top:1rem;"><button class="btn btn-outline btn-sm" onclick="document.getElementById('trackInput').value='${TB.escape(a.linked_order_id)}';document.getElementById('trackForm').requestSubmit();">View Linked Order ${TB.escape(a.linked_order_id)} &rarr;</button></div>` : ""}
+            </div>
+          `;
+        }
+      } catch (err) {
+        result.innerHTML = `<div class="alert alert-danger">${TB.escape(err.message)}</div>`;
+      }
+    }
+
+    form.addEventListener("submit", (e) => { e.preventDefault(); lookup(input.value); });
+    document.querySelectorAll("[data-try]").forEach((btn) => {
+      btn.addEventListener("click", () => { input.value = btn.dataset.try; lookup(btn.dataset.try); });
+    });
+
+    if (input.value.trim()) lookup(input.value);
+  })();
+</script>
+{% endblock %}
